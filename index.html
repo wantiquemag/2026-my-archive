@@ -3,7 +3,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>2026 MY ARCHIVE | WANTIQUE</title>
 <style>
@@ -12,22 +12,27 @@ body{margin:0;background:#f7f5f5;color:#252326;font:15px Arial,sans-serif}
 main{max-width:760px;margin:auto;padding:24px 14px}
 header{text-align:center;margin-bottom:20px}
 h1{font-size:25px;margin:8px}
-p,small{color:#777;font-size:13px}
+p{color:#777;font-size:13px}
 button,input,select{font:inherit}
 button,select,input[type=text]{border:1px solid #aaa;background:white;padding:10px;border-radius:4px}
 button{cursor:pointer}
-button.active,.primary{background:#252326;color:white}
+button.active{background:#252326;color:white}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .swatch{width:32px;height:32px;padding:0;border:1px solid #aaa}
 .swatch.active{outline:2px solid #222;outline-offset:2px}
 canvas{display:block;width:100%;height:auto;background:white;border:1px solid #ddd;touch-action:manipulation}
 .actions{display:flex;gap:8px;margin:14px 0}
 .actions button{flex:1}
+.primary{background:#252326;color:white}
+small{color:#777}
 label{display:inline-flex;align-items:center;gap:5px}
-#name,#heading,#note{width:100%}
-#months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
-#editor{background:white;border:1px solid #aaa;padding:16px;margin:12px 0}
-#crop{max-width:260px;touch-action:none;margin:auto}
+#name{flex:1;min-width:120px}
+.palette{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.palette button{width:27px;height:27px;padding:0}
+.palette button[aria-pressed=true]{outline:2px solid #555;outline-offset:2px}
+details{border:1px solid #ddd;background:white;padding:12px;margin:12px 0}
+summary{cursor:pointer;font-weight:bold}
+input[type=range]{max-width:55%}
 </style>
 </head>
 <body>
@@ -41,64 +46,93 @@ label{display:inline-flex;align-items:center;gap:5px}
 <div class="controls">
 <button id="post" class="active">게시물 4:5</button>
 <button id="story">스토리 9:16</button>
+<input id="name" type="text" maxlength="24" placeholder="이름 또는 닉네임">
 </div>
 
-<p>제목</p>
-<input id="heading" type="text" maxlength="60" value="2026 MY ARCHIVE">
+<input id="heading" type="text" maxlength="60" value="2026 MY ARCHIVE" style="width:100%">
 
-<p>이름 또는 닉네임</p>
-<input id="name" type="text" maxlength="24" placeholder="이름을 입력하세요">
-
-<p>컬러 테마</p>
 <div class="controls" id="colors"></div>
 
 <div class="controls">
 <label>배경 <input id="bg" type="color" value="#fff8fa"></label>
 <label>테두리 <input id="border" type="color" value="#29262a"></label>
 <label>라벨 <input id="accent" type="color" value="#f5d5e1"></label>
-</div>
-
-<div class="controls">
-<label>월별 라벨
 <select id="labels">
 <option value="ko">1월</option>
 <option value="en">JAN</option>
 <option value="num">01</option>
 </select>
-</label>
 </div>
+
+<details>
+<summary>기록 박스 꾸미기</summary>
+<p>
+<label>스타일
+<select id="noteStyle">
+<option value="basic">기본</option>
+<option value="dot" selected>도트</option>
+</select>
+</label>
+</p>
+<label>박스 색상
+<input id="noteColor" type="color" value="#ffffff">
+</label>
+</details>
+
+<details>
+<summary>배경 사진 및 프레임</summary>
+
+<p>배경 사진</p>
+<input id="bgFile" type="file" accept="image/*">
+<p><button id="bgRemove">배경 사진 제거</button></p>
+
+<p><label>투명도
+<input id="opacity" type="range" min="0" max="1" step=".01" value="1">
+</label></p>
+
+<p><label>확대
+<input id="bgZoom" type="range" min="1" max="4" step=".01" value="1">
+</label></p>
+
+<p><label>좌우
+<input id="bgX" type="range" min="-1" max="1" step=".01" value="0">
+</label></p>
+
+<p><label>상하
+<input id="bgY" type="range" min="-1" max="1" step=".01" value="0">
+</label></p>
+
+<p><label>프레임
+<select id="frameStyle">
+<option value="none">없음</option>
+<option value="basic">기본</option>
+<option value="dot">도트</option>
+<option value="double">이중선</option>
+</select>
+</label></p>
+
+<label>프레임 색상
+<input id="frameColor" type="color" value="#e6b8cc">
+</label>
+
+<p><label>두께
+<input id="frameWidth" type="range" min="2" max="18" value="6">
+</label></p>
+
+<p>직접 PNG 프레임</p>
+<input id="frameFile" type="file" accept="image/png">
+<p><button id="frameRemove">PNG 프레임 제거</button></p>
+<p>투명 PNG는 전체 캔버스에 맞춰 표시됩니다.</p>
+</details>
 
 <div class="controls">
 <label><input type="checkbox" id="notes" checked> 한 줄 기록 표시</label>
+<small>사진이나 기록 칸을 터치해 수정하세요.</small>
 </div>
 
-<p>사진이나 기록 칸을 터치해 수정하세요.</p>
+<div id="months" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0"></div>
 
 <canvas id="art" width="1080" height="1350"></canvas>
-
-<section id="editor" hidden>
-<h3 id="month"></h3>
-<p>사진 추가 또는 교체</p>
-<input id="photo" type="file" accept="image/*">
-<p><button id="remove">사진 삭제</button></p>
-
-<canvas id="crop" width="468" height="430"></canvas>
-<p>사진을 드래그하거나 슬라이더로 위치를 조절하세요.</p>
-
-<div style="display:grid;gap:12px">
-<label>확대 <input id="zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
-<label>좌우 <input id="px" type="range" min="-1" max="1" step="0.01" value="0"></label>
-<label>상하 <input id="py" type="range" min="-1" max="1" step="0.01" value="0"></label>
-</div>
-
-<p><button id="cropReset">사진 위치 초기화</button></p>
-
-<label><input type="checkbox" id="showNote"> 이 달의 기록 표시</label>
-<p><input id="note" type="text" maxlength="24" placeholder="짧은 한 줄 기록"></p>
-<button id="done" class="primary">완료</button>
-</section>
-
-<div id="months"></div>
 
 <div class="actions">
 <button class="primary" id="save">이미지로 저장</button>
@@ -106,41 +140,96 @@ label{display:inline-flex;align-items:center;gap:5px}
 </div>
 
 <p>사진은 서버에 전송되지 않으며 새로고침하면 초기화됩니다.</p>
+
+<section id="editor" hidden style="background:white;border:1px solid #aaa;padding:16px;margin:12px 0">
+<h3 id="month"></h3>
+<p>사진 추가 또는 교체</p>
+<input id="photo" type="file" accept="image/*">
+<p><button id="remove">사진 삭제</button></p>
+
+<label><input type="checkbox" id="showNote"> 이 달의 기록 표시</label>
+<p><input id="note" type="text" maxlength="24" placeholder="짧은 한 줄 기록" style="width:100%"></p>
+
+<div style="display:grid;gap:10px">
+<canvas id="crop" width="468" height="450" style="max-width:260px;touch-action:none"></canvas>
+
+<label>확대
+<input id="zoom" type="range" min="1" max="4" step=".01" value="1">
+</label>
+
+<label>좌우
+<input id="px" type="range" min="-1" max="1" step=".01" value="0">
+</label>
+
+<label>상하
+<input id="py" type="range" min="-1" max="1" step=".01" value="0">
+</label>
+</div>
+
+<p>
+<button id="cropReset">사진 위치 초기화</button>
+<button id="done" class="primary">완료</button>
+</p>
+</section>
 </main>
 
 <script>
-const $=id=>document.getElementById(id);
-const c=$('art'),g=c.getContext('2d');
+const $ = id => document.getElementById(id);
+const c = $('art');
+const g = c.getContext('2d');
 
-const themes=[
+const themes = [
 ['딸기우유','#fff8fa','#f5d5e1'],
 ['소라','#f5fbff','#d7eaf8'],
-['버터크림','#fffdf4','#f5e8b5'],
+['버터','#fffdf4','#f5e8b5'],
 ['라벤더','#faf7ff','#e4d9f5'],
 ['민트','#f5fcf8','#d4eadc'],
 ['모노톤','#fafafa','#e1e1e1']
 ];
 
-const englishMonths=[
-'JAN','FEB','MAR','APR','MAY','JUN',
-'JUL','AUG','SEP','OCT','NOV','DEC'
+const palette = [
+'#ffffff','#fff8fa','#f5d5e1',
+'#f3c4c4','#f8dfc5','#fff0bd',
+'#dcebd9','#ccebe5','#dceafa',
+'#e5d9f5','#e4d8ca','#dedede',
+'#29262a'
 ];
 
-const fresh=()=>Array.from({length:12},()=>({
-img:null,note:'',show:true,zoom:1,px:0,py:0
+let story = false;
+let selected = 0;
+let bgImage = null;
+let frameImage = null;
+let hits = [];
+
+let items = Array.from({length:12},()=>({
+img:null,
+note:'',
+show:true,
+zoom:1,
+px:0,
+py:0
 }));
 
-let theme=0,story=false,selected=0;
-let items=fresh(),hits=[];
+function contrast(hex){
+let n = parseInt(hex.slice(1),16);
+let brightness = (
+(n>>16)*299+
+((n>>8)&255)*587+
+(n&255)*114
+)/1000;
+return brightness<145?'#ffffff':'#29262a';
+}
 
 function box(x,y,w,h,fill,shadow=false){
 g.lineWidth=2;
 g.strokeStyle=$('border').value;
+
 if(shadow){
 g.fillStyle=$('accent').value;
 g.fillRect(x+7,y+7,w,h);
 g.strokeRect(x+7,y+7,w,h);
 }
+
 g.fillStyle=fill;
 g.fillRect(x,y,w,h);
 g.strokeRect(x,y,w,h);
@@ -148,97 +237,219 @@ g.strokeRect(x,y,w,h);
 
 function text(t,x,y,size=26,bold=false,align='center',max=1000,color='#29262a'){
 g.fillStyle=color;
-g.font=(bold?'700':'400')+' '+size+'px Arial,sans-serif';
-while(g.measureText(t).width>max&&size>12){
-size--;
-g.font=(bold?'700':'400')+' '+size+'px Arial,sans-serif';
-}
+g.font=`${bold?'700':'400'} ${size}px Arial, sans-serif`;
 g.textAlign=align;
 g.textBaseline='middle';
 g.fillText(t,x,y,max);
 }
 
-function drawPhoto(ctx,it,x,y,w,h){
-if(!it.img)return;
-let im=it.img;
-let s=Math.max(w/im.width,h/im.height)*it.zoom;
-let iw=im.width*s,ih=im.height*s;
-ctx.save();
-ctx.beginPath();
-ctx.rect(x,y,w,h);
-ctx.clip();
-ctx.drawImage(im,
-x+(w-iw)*(1-it.px)/2,
-y+(h-ih)*(1-it.py)/2,
-iw,ih);
-ctx.restore();
+function cover(im,w,h,z,x,y){
+let k=Math.max(w/im.width,h/im.height)*z;
+g.drawImage(
+im,
+(w-im.width*k)*(1-x)/2,
+(h-im.height*k)*(1-y)/2,
+im.width*k,
+im.height*k
+);
+}
+
+function frame(H){
+let f=$('frameStyle').value;
+let t=+$('frameWidth').value;
+
+g.save();
+g.strokeStyle=$('frameColor').value;
+g.lineWidth=t;
+
+let a=10+t/2;
+
+if(f==='dot'){
+g.lineCap='round';
+g.setLineDash([.1,t*2.5]);
+}
+
+if(f!=='none'){
+g.strokeRect(a,a,1080-2*a,H-2*a);
+}
+
+if(f==='double'){
+let b=a+t+5;
+g.lineWidth=Math.max(1,t/2);
+g.strokeRect(b,b,1080-2*b,H-2*b);
+}
+
+g.restore();
+
+if(frameImage){
+g.drawImage(frameImage,0,0,1080,H);
+}
 }
 
 function draw(exporting=false){
 let H=story?1920:1350;
 c.height=H;
+
 let bg=$('bg').value;
 let accent=$('accent').value;
+
 g.fillStyle=bg;
 g.fillRect(0,0,1080,H);
 
+if(bgImage){
+g.save();
+g.globalAlpha=+$('opacity').value;
+cover(
+bgImage,1080,H,
++$('bgZoom').value,
++$('bgX').value,
++$('bgY').value
+);
+g.restore();
+}
+
 let top=story?260:70;
 
-box(150,top,780,100,'#fff',true);
-text($('heading').value||'2026 MY ARCHIVE',
-540,top+50,62,true,'center',730);
+box(150,top,780,100,'#ffffff',true);
 
-box(300,top+145,480,60,'#fff',true);
-text('NAME : '+$('name').value,
-320,top+175,27,false,'left',440);
+text(
+$('heading').value||'2026 MY ARCHIVE',
+540,top+50,62,true,'center',730
+);
+
+box(300,top+145,480,60,'#ffffff',true);
+
+text(
+'NAME : '+$('name').value,
+320,top+175,27,false,'left',440
+);
 
 let start=top+260;
-let w=234,gap=20;
+let w=228;
+let gap=20;
 let step=story?365:290;
 let ph=story?280:215;
+
 hits=[];
 
 items.forEach((it,i)=>{
-let x=42+(i%4)*(w+gap);
+let x=54+(i%4)*(w+gap);
 let y=start+Math.floor(i/4)*step;
 
 box(x,y,w,ph,bg);
 
 if(it.img){
-drawPhoto(g,it,x+1,y+1,w-2,ph-2);
+let im=it.img;
+let s=Math.max(w/im.width,ph/im.height)*it.zoom;
+
+g.save();
+g.beginPath();
+g.rect(x+1,y+1,w-2,ph-2);
+g.clip();
+
+g.drawImage(
+im,
+x+(w-im.width*s)*(1-it.px)/2,
+y+(ph-im.height*s)*(1-it.py)/2,
+im.width*s,
+im.height*s
+);
+
+g.restore();
 }else if(!exporting){
 text('+',x+w/2,y+ph/2,43,false,'center',100,'#aaa');
 }
 
-let month=$('labels').value==='en'
-?englishMonths[i]
-:$('labels').value==='num'
-?String(i+1).padStart(2,'0')
-:(i+1)+'월';
-
 box(x+9,y-22,90,43,accent);
-text(month,x+54,y,27,true);
+
+let months=[
+'JAN','FEB','MAR','APR','MAY','JUN',
+'JUL','AUG','SEP','OCT','NOV','DEC'
+];
+
+let monthLabel=
+$('labels').value==='en'?months[i]:
+$('labels').value==='num'?String(i+1).padStart(2,'0'):
+(i+1)+'월';
+
+text(
+monthLabel,x+54,y,27,true,
+'center',80,contrast(accent)
+);
 
 if($('notes').checked&&it.show){
-box(x+12,y+ph+12,w-24,38,'#fff',true);
-text(it.note||(!exporting?'한 줄 기록':''),
-x+w/2,y+ph+31,20,false,'center',w-36,
-it.note?'#29262a':'#aaa');
+let nx=x+35;
+let ny=y+ph-14;
+let nw=w-29;
+let nh=36;
+let nc=$('noteColor').value;
+
+g.save();
+g.fillStyle=nc;
+g.fillRect(nx,ny,nw,nh);
+
+g.strokeStyle=$('border').value;
+g.lineWidth=2;
+
+if($('noteStyle').value==='dot'){
+g.lineCap='round';
+g.setLineDash([.1,5]);
 }
 
-hits.push({x,y:y-22,w,h:ph+78});
+g.strokeRect(nx,ny,nw,nh);
+g.restore();
+
+text(
+it.note||(!exporting?'한 줄 기록':''),
+nx+nw/2,ny+nh/2,20,false,
+'center',nw-12,contrast(nc)
+);
+}
+
+hits.push({
+x:x,
+y:y-22,
+w:w+6,
+h:ph+45
+});
 });
 
-text('@wantique.mag',540,H-(story?230:43),27,true);
+text(
+'@wantique.mag',
+540,H-(story?230:43),
+27,true,'center',1000,contrast(bg)
+);
+
+frame(H);
 }
 
 function cropDraw(){
 let a=$('crop');
 let q=a.getContext('2d');
-a.height=story?560:430;
+let it=items[selected];
+
+a.height=Math.round(
+a.width*(story?278:213)/226
+);
+
 q.fillStyle=$('bg').value;
 q.fillRect(0,0,a.width,a.height);
-drawPhoto(q,items[selected],0,0,a.width,a.height);
+
+if(it.img){
+let im=it.img;
+let k=Math.max(
+a.width/im.width,
+a.height/im.height
+)*it.zoom;
+
+q.drawImage(
+im,
+(a.width-im.width*k)*(1-it.px)/2,
+(a.height-im.height*k)*(1-it.py)/2,
+im.width*k,
+im.height*k
+);
+}
 }
 
 function syncCrop(){
@@ -256,63 +467,63 @@ draw();
 };
 }
 
-$('cropReset').onclick=()=>{
-items[selected].zoom=1;
-items[selected].px=0;
-items[selected].py=0;
-syncCrop();
-draw();
-};
-
-for(let k of ['heading','bg','border','accent','labels']){
-$(k).oninput=()=>{
-draw();
-cropDraw();
-};
-}
-
 let drag=null;
 const crop=$('crop');
 
 crop.onpointerdown=e=>{
 if(!items[selected].img)return;
+
 drag={
-x:e.clientX,y:e.clientY,
+x:e.clientX,
+y:e.clientY,
 px:items[selected].px,
 py:items[selected].py
 };
+
 crop.setPointerCapture(e.pointerId);
 };
 
 crop.onpointermove=e=>{
 if(!drag)return;
+
 let r=crop.getBoundingClientRect();
 let it=items[selected];
-it.px=Math.max(-1,Math.min(1,
-drag.px+2*(e.clientX-drag.x)/r.width));
-it.py=Math.max(-1,Math.min(1,
-drag.py+2*(e.clientY-drag.y)/r.height));
+
+it.px=Math.max(-1,Math.min(
+1,drag.px+2*(e.clientX-drag.x)/r.width
+));
+
+it.py=Math.max(-1,Math.min(
+1,drag.py+2*(e.clientY-drag.y)/r.height
+));
+
 syncCrop();
 draw();
 };
 
-crop.onpointerup=crop.onpointercancel=()=>drag=null;
+crop.onpointerup=crop.onpointercancel=()=>{
+drag=null;
+};
 
 themes.forEach((t,i)=>{
 let b=document.createElement('button');
+
 b.className='swatch'+(!i?' active':'');
 b.style.background=t[2];
 b.title=t[0];
 b.setAttribute('aria-label',t[0]);
+
 b.onclick=()=>{
-theme=i;
 $('bg').value=t[1];
 $('accent').value=t[2];
-document.querySelectorAll('.swatch').forEach((v,j)=>
-v.classList.toggle('active',j===i));
+
+document.querySelectorAll('.swatch').forEach(
+(v,j)=>v.classList.toggle('active',j===i)
+);
+
 draw();
-cropDraw();
 };
+
 $('colors').append(b);
 });
 
@@ -326,17 +537,17 @@ cropDraw();
 
 $('post').onclick=()=>ratio(false);
 $('story').onclick=()=>ratio(true);
-$('name').oninput=()=>draw();
-$('notes').onchange=()=>draw();
 
-c.onclick=e=>{
-let r=c.getBoundingClientRect();
-let x=(e.clientX-r.left)*1080/r.width;
-let y=(e.clientY-r.top)*c.height/r.height;
-let i=hits.findIndex(a=>
-x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h);
-if(i>=0)openEditor(i);
-};
+for(let k of [
+'heading','name','bg','border','accent',
+'labels','noteStyle','noteColor',
+'frameStyle','frameColor','frameWidth',
+'opacity','bgZoom','bgX','bgY'
+]){
+$(k).oninput=()=>draw();
+}
+
+$('notes').onchange=()=>draw();
 
 function openEditor(i){
 selected=i;
@@ -345,8 +556,34 @@ $('note').value=items[i].note;
 $('showNote').checked=items[i].show;
 $('photo').value='';
 $('editor').hidden=false;
+
 syncCrop();
-$('editor').scrollIntoView({block:'center',behavior:'smooth'});
+
+$('editor').scrollIntoView({
+block:'center',
+behavior:'smooth'
+});
+}
+
+c.onclick=e=>{
+let r=c.getBoundingClientRect();
+
+let x=(e.clientX-r.left)*1080/r.width;
+let y=(e.clientY-r.top)*c.height/r.height;
+
+let i=hits.findIndex(a=>
+x>=a.x&&x<=a.x+a.w&&
+y>=a.y&&y<=a.y+a.h
+);
+
+if(i>=0)openEditor(i);
+};
+
+for(let i=0;i<12;i++){
+let b=document.createElement('button');
+b.textContent=(i+1)+'월 수정';
+b.onclick=()=>openEditor(i);
+$('months').append(b);
 }
 
 $('note').oninput=()=>{
@@ -362,22 +599,28 @@ draw();
 $('photo').onchange=()=>{
 let f=$('photo').files[0];
 if(!f)return;
+
 let i=selected;
 let u=URL.createObjectURL(f);
 let im=new Image();
+
 im.onload=()=>{
 items[i].img=im;
 items[i].zoom=1;
 items[i].px=0;
 items[i].py=0;
+
 if(i===selected)syncCrop();
+
 URL.revokeObjectURL(u);
 draw();
 };
+
 im.onerror=()=>{
 URL.revokeObjectURL(u);
 alert('사진을 읽을 수 없습니다. JPG 또는 PNG를 선택해주세요.');
 };
+
 im.src=u;
 };
 
@@ -388,37 +631,112 @@ syncCrop();
 draw();
 };
 
+$('cropReset').onclick=()=>{
+Object.assign(items[selected],{
+zoom:1,px:0,py:0
+});
+syncCrop();
+draw();
+};
+
 $('done').onclick=()=>{
 $('editor').hidden=true;
-c.scrollIntoView({block:'center',behavior:'smooth'});
+};
+
+for(const id of [
+'bg','border','accent',
+'noteColor','frameColor'
+]){
+let el=$(id);
+let p=document.createElement('div');
+p.className='palette';
+
+el.closest('label').after(p);
+
+for(const col of palette){
+let b=document.createElement('button');
+b.style.background=col;
+b.title=col;
+b.setAttribute('aria-label',col);
+
+b.onclick=()=>{
+el.value=col;
+el.dispatchEvent(new Event('input'));
+};
+
+p.append(b);
+}
+
+let plus=document.createElement('button');
+plus.textContent='+';
+plus.onclick=()=>el.click();
+p.append(plus);
+
+el.addEventListener('input',()=>{
+for(const b of p.querySelectorAll('button[title]')){
+b.setAttribute(
+'aria-pressed',
+String(b.title===el.value)
+);
+}
+draw();
+});
+}
+
+function loadAsset(id,cb){
+$(id).onchange=()=>{
+let f=$(id).files[0];
+if(!f)return;
+
+let u=URL.createObjectURL(f);
+let im=new Image();
+
+im.onload=()=>{
+URL.revokeObjectURL(u);
+cb(im);
+draw();
+};
+
+im.onerror=()=>{
+URL.revokeObjectURL(u);
+alert('이미지를 읽을 수 없습니다.');
+};
+
+im.src=u;
+};
+}
+
+loadAsset('bgFile',im=>bgImage=im);
+loadAsset('frameFile',im=>frameImage=im);
+
+$('bgRemove').onclick=()=>{
+bgImage=null;
+$('bgFile').value='';
+draw();
+};
+
+$('frameRemove').onclick=()=>{
+frameImage=null;
+$('frameFile').value='';
+draw();
 };
 
 $('reset').onclick=()=>{
-if(confirm('모든 기록을 지울까요?')){
-items=fresh();
-$('name').value='';
-$('heading').value='2026 MY ARCHIVE';
-$('notes').checked=true;
-$('editor').hidden=true;
-draw();
+if(confirm('모든 기록과 설정을 초기화할까요?')){
+location.reload();
 }
 };
 
 $('save').onclick=()=>{
 draw(true);
+
 let a=document.createElement('a');
 a.download='2026-my-archive.png';
 a.href=c.toDataURL('image/png');
 a.click();
+
 draw();
 };
-
-for(let i=0;i<12;i++){
-let b=document.createElement('button');
-b.textContent=(i+1)+'월 수정';
-b.onclick=()=>openEditor(i);
-$('months').append(b);
-}
 
 draw();
 </script>
