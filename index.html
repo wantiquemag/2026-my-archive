@@ -2210,5 +2210,883 @@ async function init(){
 
 init();
 </script>
+  
+<!-- WANTIQUE V4.1 PHOTO EDITOR UPDATE -->
+
+<style>
+#singlePhotoEditor {
+  margin:18px 0;
+  padding:15px;
+  border:1px solid #e7e3e7;
+  border-radius:15px;
+  background:#faf9fb;
+}
+.single-preview-wrap {
+  background:#eeedf0;
+  border-radius:12px;
+  padding:12px;
+  margin:12px 0;
+}
+#singlePhotoCanvas {
+  display:block;
+  width:100%;
+  max-width:320px;
+  height:auto;
+  margin:auto;
+  box-shadow:none;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.photo-navigation {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.photo-navigation button {
+  font-size:12px;
+  padding:8px 12px;
+}
+#singleMonthLabel {
+  font-size:14px;
+  font-weight:700;
+}
+.photo-fit-buttons {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin:12px 0;
+}
+.photo-fit-buttons button {
+  font-size:12px;
+  padding:9px 5px;
+}
+.photo-fit-buttons button.active {
+  background:#f8ebef;
+  border-color:#dbb5c5;
+}
+.photo-control {
+  margin:10px 0;
+}
+.photo-control-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  color:#77727d;
+}
+.photo-control input[type=range] {
+  display:block;
+  margin:0;
+  min-height:36px;
+}
+#singlePhotoEditor .help {
+  text-align:center;
+}
+</style>
+
+<script>
+(function(){
+
+"use strict";
+
+// Add a dedicated photo editing preview.
+
+const editor=document.createElement("div");
+editor.id="singlePhotoEditor";
+
+editor.innerHTML=`
+  <div class="photo-navigation">
+    <button id="previousPhotoMonth">‹ 이전 달</button>
+    <span id="singleMonthLabel">1월 사진</span>
+    <button id="nextPhotoMonth">다음 달 ›</button>
+  </div>
+
+  <div class="single-preview-wrap">
+    <canvas id="singlePhotoCanvas"
+      width="640" height="620"></canvas>
+  </div>
+
+  <p class="help">
+    사진을 직접 드래그하거나 두 손가락으로 확대해 보세요.
+  </p>
+
+  <div class="photo-fit-buttons">
+    <button id="containPhotoBtn">원본 전체 보기</button>
+    <button id="coverPhotoBtn">폴더 꽉 채우기</button>
+  </div>
+
+  <div class="photo-control">
+    <div class="photo-control-head">
+      <span>사진 확대 · 축소</span>
+      <span id="singleZoomValue">100%</span>
+    </div>
+    <input type="range" id="singleZoom"
+      min="0.3" max="5" step="0.01">
+  </div>
+
+  <div class="photo-control">
+    <div class="photo-control-head">
+      <span>좌우 위치</span>
+      <span id="singleXValue">0</span>
+    </div>
+    <input type="range" id="singleX"
+      min="-2" max="2" step="0.01">
+  </div>
+
+  <div class="photo-control">
+    <div class="photo-control-head">
+      <span>상하 위치</span>
+      <span id="singleYValue">0</span>
+    </div>
+    <input type="range" id="singleY"
+      min="-2" max="2" step="0.01">
+  </div>
+
+  <button class="full" id="singleResetCrop">
+    사진 위치 및 크기 초기화
+  </button>
+`;
+
+el("multiFile").nextElementSibling.nextElementSibling
+  .insertAdjacentElement("afterend",editor);
+
+const preview=el("singlePhotoCanvas");
+const pc=preview.getContext("2d");
+
+// Hide the old adjustment controls.
+
+["photoZoom","photoX","photoY"].forEach(id=>{
+  const control=el(id);
+
+  if(control.previousElementSibling){
+    control.previousElementSibling.style.display="none";
+  }
+
+  control.style.display="none";
+});
+
+el("dragMode").closest("label").style.display="none";
+el("dragMode").checked=false;
+canvas.classList.remove("dragging");
+
+// Expand the supported adjustment range.
+
+el("photoZoom").min="0.3";
+el("photoZoom").max="5";
+
+["photoX","photoY"].forEach(id=>{
+  el(id).min="-2";
+  el(id).max="2";
+});
+
+// Existing photos retain their previous crop settings.
+// New photos use original aspect ratio by default.
+
+function normalizePhotos(){
+  state.months.forEach(m=>{
+    if(!m.fit){
+      m.fit=m.image?"legacy":"contain";
+    }
+  });
+}
+
+normalizePhotos();
+
+const originalNewMonth=newMonth;
+
+newMonth=function(){
+  return {
+    ...originalNewMonth(),
+    fit:"contain"
+  };
+};
+
+// Shared photo positioning for preview and final output.
+
+function photoGeometry(img,w,h,m){
+  const zoom=clamp(Number(m.zoom)||1,.3,5);
+
+  const base=m.fit==="contain"?
+    Math.min(w/img.naturalWidth,h/img.naturalHeight):
+    Math.max(w/img.naturalWidth,h/img.naturalHeight);
+
+  const dw=img.naturalWidth*base*zoom;
+  const dh=img.naturalHeight*base*zoom;
+
+  const overflowX=(dw-w)/2;
+  const overflowY=(dh-h)/2;
+
+  const moveX=m.fit==="legacy"?
+    Math.max(0,overflowX):
+    Math.max(w/2,overflowX);
+
+  const moveY=m.fit==="legacy"?
+    Math.max(0,overflowY):
+    Math.max(h/2,overflowY);
+
+  return {
+    dw,
+    dh,
+    moveX,
+    moveY,
+    dx:(w-dw)/2+(Number(m.x)||0)*moveX,
+    dy:(h-dh)/2+(Number(m.y)||0)*moveY
+  };
+}
+
+// Keep the original background rendering unchanged.
+
+const originalCover=cover;
+
+cover=function(img,x,y,w,h,zoom=1,px=0,py=0){
+
+  const rect=photoRects.find(r=>
+    r.x===x &&
+    r.y===y &&
+    r.w===w &&
+    r.h===h
+  );
+
+  if(!rect){
+    originalCover(img,x,y,w,h,zoom,px,py);
+    return;
+  }
+
+  const m=state.months[rect.i];
+  const g=photoGeometry(img,w,h,m);
+
+  ctx.drawImage(
+    img,
+    x+g.dx,
+    y+g.dy,
+    g.dw,
+    g.dh
+  );
+};
+
+function roundedPath(c,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+
+  c.beginPath();
+  c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);
+  c.arcTo(x,y,x+w,y,r);
+  c.closePath();
+}
+
+let previewRect=null;
+
+function drawSinglePhoto(){
+
+  normalizePhotos();
+
+  const m=state.months[selected];
+  if(!m)return;
+
+  const story=state.ratio==="story";
+
+  const fw=story?106:78;
+  const fh=story?103:91;
+
+  const noteVisible=state.showNotes && m.showNote;
+
+  const ph=story?
+    (noteVisible?73:83):
+    (noteVisible?61:71);
+
+  const pw=fw-8;
+
+  const s=640/(fw+8);
+
+  const width=640;
+  const height=Math.round((fh+8)*s);
+
+  if(preview.width!==width){
+    preview.width=width;
+  }
+
+  if(preview.height!==height){
+    preview.height=height;
+  }
+
+  pc.setTransform(s,0,0,s,0,0);
+  pc.clearRect(0,0,fw+8,fh+8);
+
+  const x=4;
+  const y=4;
+
+  const fc=folderColor(m);
+  const ink=m.monthInk||autoInk(fc);
+
+  const tab=fw*.29;
+
+  pc.beginPath();
+  pc.moveTo(x,y+7);
+  pc.quadraticCurveTo(x,y+2,x+5,y+2);
+  pc.lineTo(x+tab,y+2);
+  pc.lineTo(x+tab+6,y+8);
+  pc.lineTo(x+fw-5,y+8);
+  pc.quadraticCurveTo(x+fw,y+8,x+fw,y+13);
+  pc.lineTo(x+fw,y+fh-4);
+  pc.quadraticCurveTo(
+    x+fw,y+fh,x+fw-4,y+fh
+  );
+  pc.lineTo(x+4,y+fh);
+  pc.quadraticCurveTo(x,y+fh,x,y+fh-4);
+  pc.closePath();
+
+  pc.fillStyle=fc;
+  pc.fill();
+
+  pc.font='700 7px -apple-system, sans-serif';
+  pc.fillStyle=ink;
+  pc.textAlign="left";
+  pc.textBaseline="alphabetic";
+
+  pc.fillText(monthLabel(selected),x+6,y+10);
+
+  const rx=x+4;
+  const ry=y+16;
+
+  previewRect={
+    x:rx,
+    y:ry,
+    w:pw,
+    h:ph,
+    scale:s
+  };
+
+  pc.save();
+
+  roundedPath(pc,rx,ry,pw,ph,3);
+  pc.clip();
+
+  pc.fillStyle=mix(fc,"#ffffff",.58);
+  pc.fillRect(rx,ry,pw,ph);
+
+  const img=getImage(m.image);
+
+  if(img){
+
+    const g=photoGeometry(img,pw,ph,m);
+
+    pc.drawImage(
+      img,
+      rx+g.dx,
+      ry+g.dy,
+      g.dw,
+      g.dh
+    );
+
+  }else{
+
+    pc.font='400 16px sans-serif';
+    pc.fillStyle=autoInk(fc);
+    pc.globalAlpha=.4;
+    pc.textAlign="center";
+
+    pc.fillText(
+      "+",
+      rx+pw/2,
+      ry+ph/2+5
+    );
+
+    pc.globalAlpha=1;
+  }
+
+  pc.restore();
+
+  if(noteVisible && m.note.trim()){
+
+    pc.font='400 6.5px -apple-system, sans-serif';
+    pc.fillStyle=m.noteInk||autoInk(fc);
+    pc.textAlign="center";
+
+    let note=m.note.trim();
+
+    while(
+      note.length>1 &&
+      pc.measureText(note).width>fw-9
+    ){
+      note=note.slice(0,-1);
+    }
+
+    if(note!==m.note.trim()){
+      note=note.slice(0,-1)+"…";
+    }
+
+    pc.fillText(
+      note,
+      x+fw/2,
+      y+(story?98:86)
+    );
+  }
+}
+
+function syncSingleControls(){
+
+  const m=state.months[selected];
+  if(!m)return;
+
+  el("singleMonthLabel").textContent=
+    `${selected+1}월 사진`;
+
+  el("singleZoom").value=m.zoom;
+  el("singleX").value=m.x;
+  el("singleY").value=m.y;
+
+  el("singleZoomValue").textContent=
+    Math.round(m.zoom*100)+"%";
+
+  el("singleXValue").textContent=
+    Math.round(m.x*100);
+
+  el("singleYValue").textContent=
+    Math.round(m.y*100);
+
+  el("containPhotoBtn").classList.toggle(
+    "active",m.fit==="contain"
+  );
+
+  el("coverPhotoBtn").classList.toggle(
+    "active",m.fit!=="contain"
+  );
+
+  el("previousPhotoMonth").disabled=
+    selected===0;
+
+  el("nextPhotoMonth").disabled=
+    selected===11;
+}
+
+// Refresh both previews whenever an edit is made.
+
+const originalDraw=draw;
+
+draw=function(exporting=false){
+  normalizePhotos();
+  originalDraw(exporting);
+
+  if(!exporting){
+    drawSinglePhoto();
+  }
+};
+
+const originalSyncUI=syncUI;
+
+syncUI=function(){
+  normalizePhotos();
+  originalSyncUI();
+  syncSingleControls();
+  drawSinglePhoto();
+};
+
+// Connect the new sliders.
+
+[
+  ["singleZoom","zoom"],
+  ["singleX","x"],
+  ["singleY","y"]
+].forEach(([id,key])=>{
+
+  el(id).addEventListener("input",e=>{
+
+    const m=state.months[selected];
+
+    if(m.fit==="legacy" && key!=="zoom"){
+
+      const img=getImage(m.image);
+
+      if(img && previewRect){
+
+        const old=photoGeometry(
+          img,previewRect.w,previewRect.h,m
+        );
+
+        m.fit="cover";
+
+        const next=photoGeometry(
+          img,previewRect.w,previewRect.h,m
+        );
+
+        m.x=next.moveX?
+          m.x*old.moveX/next.moveX:0;
+
+        m.y=next.moveY?
+          m.y*old.moveY/next.moveY:0;
+      }
+    }
+
+    m[key]=Number(e.target.value);
+
+    changed();
+    syncSingleControls();
+  });
+
+  el(id).addEventListener("change",()=>{
+    commit();
+    syncUI();
+  });
+});
+
+// Photo fit mode.
+
+function changeFit(mode){
+
+  const m=state.months[selected];
+
+  m.fit=mode;
+  m.zoom=1;
+  m.x=0;
+  m.y=0;
+
+  changed();
+  commit();
+  syncUI();
+}
+
+el("containPhotoBtn").onclick=()=>{
+  changeFit("contain");
+};
+
+el("coverPhotoBtn").onclick=()=>{
+  changeFit("cover");
+};
+
+el("singleResetCrop").onclick=()=>{
+  changeFit("contain");
+};
+
+el("previousPhotoMonth").onclick=()=>{
+  selectMonth(Math.max(0,selected-1));
+};
+
+el("nextPhotoMonth").onclick=()=>{
+  selectMonth(Math.min(11,selected+1));
+};
+
+// New uploads preserve the original aspect ratio.
+// Limit internal image size for iPhone memory stability.
+
+uploadPhoto=async function(input){
+
+  const file=input.files[0];
+  const index=selected;
+
+  input.value="";
+
+  if(!file)return;
+
+  try{
+
+    const src=await compressImage(file,2000);
+
+    Object.assign(state.months[index],{
+      image:src,
+      fit:"contain",
+      zoom:1,
+      x:0,
+      y:0
+    });
+
+    changed();
+    commit();
+    syncUI();
+
+  }catch(e){
+
+    alert(
+      "사진을 읽지 못했습니다. JPG 또는 PNG로 다시 시도해 주세요."
+    );
+  }
+};
+
+uploadMultiple=async function(input){
+
+  const files=Array.from(input.files);
+  const start=selected;
+
+  input.value="";
+
+  if(!files.length)return;
+
+  let failed=0;
+
+  for(
+    let i=0;
+    i<files.length && start+i<12;
+    i++
+  ){
+
+    try{
+
+      const src=await compressImage(files[i],2000);
+
+      Object.assign(state.months[start+i],{
+        image:src,
+        fit:"contain",
+        zoom:1,
+        x:0,
+        y:0
+      });
+
+    }catch(e){
+      failed++;
+    }
+  }
+
+  changed();
+  commit();
+  syncUI();
+
+  if(failed){
+    alert(`${failed}개의 사진을 읽지 못했습니다.`);
+  }
+};
+
+resetCrop=function(){
+  changeFit("contain");
+};
+
+// Drag and pinch zoom on the large preview.
+
+const pointers=new Map();
+
+let gesture=null;
+
+function localPoint(e){
+
+  const rect=preview.getBoundingClientRect();
+
+  return {
+    x:(e.clientX-rect.left)*
+      preview.width/rect.width/
+      previewRect.scale,
+
+    y:(e.clientY-rect.top)*
+      preview.height/rect.height/
+      previewRect.scale
+  };
+}
+
+function distance(a,b){
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function midpoint(a,b){
+  return {
+    x:(a.x+b.x)/2,
+    y:(a.y+b.y)/2
+  };
+}
+
+function startGesture(){
+
+  const m=state.months[selected];
+  const img=getImage(m.image);
+
+  if(!img || !previewRect){
+    gesture=null;
+    return;
+  }
+
+  const points=Array.from(pointers.values());
+
+  if(!points.length){
+    gesture=null;
+    return;
+  }
+
+  if(m.fit==="legacy"){
+
+    const old=photoGeometry(
+      img,previewRect.w,previewRect.h,m
+    );
+
+    m.fit="cover";
+
+    const next=photoGeometry(
+      img,previewRect.w,previewRect.h,m
+    );
+
+    m.x=next.moveX?
+      m.x*old.moveX/next.moveX:0;
+
+    m.y=next.moveY?
+      m.y*old.moveY/next.moveY:0;
+  }
+
+  const g=photoGeometry(
+    img,previewRect.w,previewRect.h,m
+  );
+
+  gesture={
+    index:selected,
+    count:points.length,
+    center:points.length>=2?
+      midpoint(points[0],points[1]):
+      points[0],
+
+    distance:points.length>=2?
+      Math.max(1,distance(points[0],points[1])):
+      1,
+
+    zoom:m.zoom,
+    offsetX:m.x*g.moveX,
+    offsetY:m.y*g.moveY
+  };
+}
+
+preview.addEventListener("pointerdown",e=>{
+
+  if(!previewRect)return;
+
+  const m=state.months[selected];
+
+  if(!m.image){
+    el("photoFile").click();
+    return;
+  }
+
+  e.preventDefault();
+
+  pointers.set(e.pointerId,localPoint(e));
+
+  try{
+    preview.setPointerCapture(e.pointerId);
+  }catch(error){}
+
+  startGesture();
+});
+
+preview.addEventListener("pointermove",e=>{
+
+  if(!pointers.has(e.pointerId) || !gesture){
+    return;
+  }
+
+  e.preventDefault();
+
+  pointers.set(e.pointerId,localPoint(e));
+
+  if(gesture.index!==selected)return;
+
+  const m=state.months[selected];
+  const img=getImage(m.image);
+
+  if(!img)return;
+
+  const points=Array.from(pointers.values());
+
+  const center=points.length>=2?
+    midpoint(points[0],points[1]):
+    points[0];
+
+  let scale=1;
+
+  if(points.length>=2){
+
+    scale=distance(
+      points[0],points[1]
+    )/gesture.distance;
+
+    m.zoom=clamp(
+      gesture.zoom*scale,.3,5
+    );
+
+    scale=m.zoom/gesture.zoom;
+  }
+
+  const g=photoGeometry(
+    img,previewRect.w,previewRect.h,m
+  );
+
+  const cx=previewRect.x+previewRect.w/2;
+  const cy=previewRect.y+previewRect.h/2;
+
+  const ox=gesture.offsetX*scale+
+    center.x-gesture.center.x+
+    (1-scale)*(gesture.center.x-cx);
+
+  const oy=gesture.offsetY*scale+
+    center.y-gesture.center.y+
+    (1-scale)*(gesture.center.y-cy);
+
+  m.x=clamp(ox/g.moveX,-2,2);
+  m.y=clamp(oy/g.moveY,-2,2);
+
+  changed();
+  syncSingleControls();
+
+},{passive:false});
+
+function finishPointer(e){
+
+  if(!pointers.has(e.pointerId))return;
+
+  pointers.delete(e.pointerId);
+
+  if(pointers.size){
+    startGesture();
+  }else{
+    gesture=null;
+    commit();
+    syncUI();
+  }
+}
+
+preview.addEventListener(
+  "pointerup",finishPointer
+);
+
+preview.addEventListener(
+  "pointercancel",finishPointer
+);
+
+preview.addEventListener(
+  "lostpointercapture",finishPointer
+);
+
+// Mouse wheel zoom for desktop.
+
+preview.addEventListener("wheel",e=>{
+
+  const m=state.months[selected];
+
+  if(!m.image)return;
+
+  e.preventDefault();
+
+  m.zoom=clamp(
+    m.zoom*Math.exp(-e.deltaY*.002),
+    .3,5
+  );
+
+  changed();
+  syncSingleControls();
+
+  clearTimeout(preview.wheelTimer);
+
+  preview.wheelTimer=setTimeout(()=>{
+    commit();
+    syncUI();
+  },200);
+
+},{passive:false});
+
+// Initialize without replacing existing saved photos.
+
+syncUI();
+draw();
+
+})();
+</script>
+
+<!-- END WANTIQUE V4.1 UPDATE -->
+
 </body>
 </html>
