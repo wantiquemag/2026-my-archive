@@ -1285,7 +1285,7 @@ function draw(exporting=false){
     const px=x+4;
     const py=y+16;
     const pw=fw-8;
-    const ph=story?(noteVisible?98:108):(noteVisible?61:71);
+    const ph=story?(noteVisible?98:106):(noteVisible?61:71);
 
     photoRects.push({x:px,y:py,w:pw,h:ph,i});
 
@@ -2495,7 +2495,7 @@ function drawSinglePhoto(){
   const noteVisible=state.showNotes && m.showNote && Boolean(m.note.trim());
 
   const ph=story?
-    (noteVisible?98:108):
+    (noteVisible?98:106):
     (noteVisible?61:71);
 
   const pw=fw-8;
