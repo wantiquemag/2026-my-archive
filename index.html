@@ -1242,18 +1242,18 @@ function draw(exporting=false){
   text("My memories — 2026",200,40+shift,8,secondary,400,"center");
   line(19,49+shift,381,49+shift,separator);
 
-  text("THE YEAR IN TWELVE MOMENTS",33,72+shift,7,secondary,500);
+  text("THE YEAR IN TWELVE MOMENTS",33,(story?64:72)+shift,7,secondary,500);
 
   fittedText(
     state.title.trim()||"2026 MY ARCHIVE",
-    32,100+shift,25,11,334,
+    32,(story?88:100)+shift,story?23:25,11,334,
     state.titleInk||mainInk,700
   );
 
   if(hasName){
     fittedText(
       "Collected by. "+state.name.trim(),
-      34,117+shift,8,6,330,
+      34,(story?104:117)+shift,8,6,330,
       state.nameInk||secondary
     );
   }
