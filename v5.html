@@ -6,10 +6,12 @@ try{
  let source=await response.text();
  function replace(a,b){if(!source.includes(a))throw Error('기존 코드 구조가 변경되었습니다: '+a.slice(0,60));source=source.replace(a,b);}
  replace('wantique-archive-v4','wantique-archive-v5-test');
+ replace('function draw(exporting=false){','function draw(exporting=false){ if(state.galleryMode){drawMonthly(exporting);return;}');
  replace('state.months.forEach((m,i)=>{\n    const x=33+', 'if(state.galleryMode) drawGallery(exporting,{story,offset,mainInk,secondary});\n  else state.months.forEach((m,i)=>{\n    const x=33+');
  replace('text("12 folders · 365 days",33,footerY,7,footerInk);','text(state.galleryMode?galleryFooter():"12 folders · 365 days",33,footerY,7,footerInk);');
  replace('x+fw/2,y+(story?98:86)','x+fw/2,y+(story?122:86)');
  replace('...state.months.map(m=>m.image),','...state.months.flatMap(m=>[m.image,...(m.extraPhotos||[]).map(p=>p.image)]),');
+ source=source.replaceAll('WANTIQUE-2026-MY-ARCHIVE-STORY.png','WANTIQUE-2026-MY-ARCHIVE-STORY.png');
  const patch=document.getElementById('v5patch').textContent;
  replace('</body>','<script>'+patch+'<\/script></body>');
  document.open();document.write(source);document.close();
@@ -17,55 +19,58 @@ try{
 })();
 </script><script id="v5patch" type="text/plain">
 let galleryPage=0, gallerySlot=0;
-function galleryCount(){return state.ratio==='story'?4:3;}
+function galleryCount(){return 1;}
 function galleryPages(){return 12/galleryCount();}
 function galleryPhotos(m){return [m,...(m.extraPhotos||[])];}
 function galleryFooter(){const n=galleryCount(), a=state.months.slice(galleryPage*n,(galleryPage+1)*n);return a.reduce((s,m)=>s+galleryPhotos(m).filter(p=>p.image).length,0)+' photos · '+n+' folders · '+(galleryPage+1)+'/'+galleryPages();}
-function galleryRects(m,x,y,w,h){
- const photos=galleryPhotos(m).filter(p=>p.image), n=Math.max(1,photos.length), gap=5;
- const note=state.showNotes&&m.showNote&&m.note.trim(), names=state.galleryNames!==false;
- const ph=h-20-(note?12:0)-(names?10:0), available=w-12;
- const max=(available-gap*(n-1))/n, pw=state.galleryAlign==='fill'?max:Math.min(max,ph*(n===1?1.3:1.12));
- const total=pw*n+gap*(n-1), start=x+(state.galleryAlign==='left'?6:(w-total)/2);
- return {photos,ph,pw,start,gap,note,names};
+const darkPalettes=[['#121214','#242426','#39393e','#f3f3f5'],['#211a20','#30262e','#624653','#f0dce6'],['#141b26','#222b39','#394b64','#e0e9f5'],['#211c19','#322b26','#58473c','#f1e4d7']];
+const fullMonths=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function monthlyLayout(m){
+ const H=state.ratio==='story'?1920/SCALE:500, font=Number(state.monthFont)||18, top=56+font, bottom=H-28;
+ const photos=galleryPhotos(m).filter(p=>p.image),n=Math.max(1,photos.length),horizontal=m.monthOrientation==='h',gap=Number(state.monthGap)||0;
+ const note=state.monthNotes&&m.showNote&&m.note.trim(), names=state.galleryNames===true;
+ const h=bottom-top-(note?15:0),w=366;
+ const shapes=n===1?[[0,0,1,1]]:n===2?(horizontal?[[0,0,1,.5],[0,.5,1,.5]]:[[0,0,.5,1],[.5,0,.5,1]]):n===3?(horizontal?[[0,0,1,.5],[0,.5,.5,.5],[.5,.5,.5,.5]]:[[0,0,.5,1],[.5,0,.5,.5],[.5,.5,.5,.5]]):[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]];
+ const rects=shapes.map(([x,y,a,b])=>({x:17+x*w+(x?gap/2:0),y:top+y*h+(y?gap/2:0),w:a*w-(a<1?gap/2:0),h:b*h-(b<1?gap/2:0)}));
+ return {H,font,top,bottom,photos,rects,note,names};
+}
+function galleryRects(m){const r=monthlyLayout(m),p=galleryPhotos(m)[gallerySlot],i=Math.max(0,r.photos.indexOf(p)),q=r.rects[i]||r.rects[0];return {pw:q.w,ph:q.h};}
+function drawMonthly(exporting){
+ const m=state.months[galleryPage],r=monthlyLayout(m),H=r.H,t=theme(),dark=state.monthDark===true,p=darkPalettes[state.monthTone||0],bg=dark?p[0]:state.bgStart||t.start,win=dark?p[1]:state.windowColor||'#fffafb',fc=dark?p[2]:folderColor(m),ink=m.monthInk||autoInk(fc),wi=autoInk(win);
+ canvas.width=1080;canvas.height=state.ratio==='story'?1920:1350;ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle=bg;ctx.fillRect(0,0,400,H);
+ const bgimg=getImage(state.background);if(bgimg){ctx.save();ctx.globalAlpha=state.bgOpacity;cover(bgimg,0,0,400,H,state.bgZoom,state.bgX,state.bgY);ctx.restore();}
+ roundFill(10,12,380,H-32,10,win);['#ff6058','#ffbd2e','#28c840'].forEach((c,i)=>{ctx.beginPath();ctx.arc(25+i*10,27,3,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();});text('My Archive — 2026',200,30,9,wi,400,'center');line(10,40,390,40,mix(wi,win,.8));
+ const label=state.monthShort?monthLabel(galleryPage):fullMonths[galleryPage],font=r.font,pad=Number(state.monthPad)||8,family=state.monthFontFamily||'Arial';ctx.font='700 '+font+'px '+family;const tab=Math.min(330,ctx.measureText(label).width+2*pad),y=46;
+ ctx.beginPath();ctx.moveTo(17,y+5);ctx.quadraticCurveTo(17,y,22,y);ctx.lineTo(17+tab,y);ctx.lineTo(25+tab,r.top);ctx.lineTo(383,r.top);ctx.lineTo(383,r.bottom);ctx.lineTo(17,r.bottom);ctx.closePath();ctx.fillStyle=fc;ctx.fill();ctx.fillStyle=ink;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(label,17+pad,y+font);
+ photoRects=[];r.rects.forEach((q,i)=>{const ph=r.photos[i],img=ph&&getImage(ph.image);ctx.save();ctx.beginPath();ctx.rect(q.x,q.y,q.w,q.h);ctx.clip();ctx.fillStyle=fc;ctx.fillRect(q.x,q.y,q.w,q.h);if(img)paintGalleryPhoto(ctx,img,q.x,q.y,q.w,q.h,ph);else if(!exporting)text('+',q.x+q.w/2,q.y+q.h/2,24,ink,400,'center');if(r.names&&ph){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(q.x,q.y+q.h-12,q.w,12);text('IMG_'+String(i+1).padStart(3,'0'),q.x+q.w/2,q.y+q.h-3,7,'#ffffff',400,'center');}ctx.restore();});
+ if(r.note)fittedText(m.note.trim(),200,r.bottom-4,9,6,350,m.noteInk||ink,400,'center');ctx.save();ctx.globalAlpha=.65;text('@wantique.mag',383,H-7,7,autoInk(bg),400,'right');ctx.restore();
+ if(state.frameStyle!=='none'){ctx.save();ctx.strokeStyle=state.frameColor;ctx.lineWidth=state.frameWidth;const z=state.frameWidth/2+4;if(state.frameStyle==='dot')ctx.setLineDash([2,5]);ctx.strokeRect(z,z,400-2*z,H-2*z);if(state.frameStyle==='double'){ctx.setLineDash([]);const a=z+state.frameWidth+4;ctx.strokeRect(a,a,400-2*a,H-2*a);}ctx.restore();}const frame=getImage(state.customFrame);if(frame)ctx.drawImage(frame,0,0,400,H);
 }
 function paintGalleryPhoto(c,img,x,y,w,h,p){
  const base=(p.fit==='cover'||p.fit==='legacy'?Math.max:Math.min)(w/img.naturalWidth,h/img.naturalHeight);
  const dw=img.naturalWidth*base*(p.zoom||1),dh=img.naturalHeight*base*(p.zoom||1);
  c.drawImage(img,x+(w-dw)/2+(p.x||0)*Math.max(w/2,(dw-w)/2),y+(h-dh)/2+(p.y||0)*Math.max(h/2,(dh-h)/2),dw,dh);
 }
-function drawGallery(exporting,{story,offset}){
- const count=galleryCount(), top=(story?119:136)+offset, bottom=(story?641:431)+offset, gap=8, h=(bottom-top-gap*(count-1))/count;
- galleryPage=Math.max(0,Math.min(galleryPage,galleryPages()-1));
- for(let j=0;j<count;j++){
- const i=galleryPage*count+j,m=state.months[i],x=33,y=top+j*(h+gap),w=334,fc=folderColor(m),ink=m.monthInk||autoInk(fc);
- roundFill(x,y+8,w,h-8,5,mix(fc,'#ffffff',.42));
- folderPath(x,y,65,18);ctx.fillStyle=fc;ctx.fill();text(monthLabel(i),x+6,y+10,7,ink,700);
- const r=galleryRects(m,x,y,w,h);
- if(!r.photos.length&&!exporting)text('+',x+w/2,y+h/2,18,ink,400,'center');
- r.photos.forEach((p,k)=>{const px=r.start+k*(r.pw+r.gap),py=y+18,img=getImage(p.image);ctx.save();roundPath(px,py,r.pw,r.ph,3);ctx.clip();ctx.fillStyle=mix(fc,'#ffffff',.7);ctx.fillRect(px,py,r.pw,r.ph);if(img)paintGalleryPhoto(ctx,img,px,py,r.pw,r.ph,p);ctx.restore();if(r.names)text('IMG_'+String(k+1).padStart(3,'0'),px+r.pw/2,py+r.ph+7,5,ink,400,'center');});
- if(r.note)fittedText(m.note.trim(),x+w/2,y+h-3,6.5,5,w-12,m.noteInk||ink,400,'center');
- }
-}
+function drawGallery(exporting){drawMonthly(exporting);}
 (function(){
  const style=document.createElement('style');style.textContent=`#v5Controls,#v5Photos,#v5Pages{padding:12px;margin:10px 0;border:1px solid #e7e3e7;border-radius:12px;background:#faf9fb}#v5Controls select,#v5Photos select{width:100%;margin:5px 0}#v5Photos canvas{width:100%;max-width:320px;display:block;margin:8px auto;touch-action:none;background:#eee}#v5Photos input[type=range]{width:100%}#v5Pages{display:flex;align-items:center;justify-content:space-between;gap:6px}#v5Photos button{margin:3px} [hidden]{display:none!important}`;document.head.append(style);
- const controls=document.createElement('div');controls.id='v5Controls';controls.innerHTML=`<b>V5 TEST · 아카이브 스타일</b><select id="v5Mode"><option value="basic">기본형</option><option value="gallery">갤러리형 · 월별 최대 4장</option></select><div id="v5Options"><label>사진 정렬<select id="v5Align"><option value="center">가운데 정렬</option><option value="left">왼쪽 정렬</option><option value="fill">가로 꽉 채우기</option></select></label><label><input type="checkbox" id="v5Names" checked> 사진 파일명 표시</label></div>`;el('panel-photo').parentNode.insertBefore(controls,el('panel-photo').parentNode.firstChild);
+ const controls=document.createElement('div');controls.id='v5Controls';controls.innerHTML=`<b>V5 TEST · 아카이브 스타일</b><select id="v5Mode"><option value="basic">기본형</option><option value="gallery">월별 아카이브 · 12페이지</option></select><div id="v5Options"><label>결과물 테마<select id="v5Dark"><option value="light">라이트</option><option value="dark">다크</option></select></label><label>다크 컬러<select id="v5Tone"><option value="0">Midnight</option><option value="1">Dusty Rose</option><option value="2">Deep Navy</option><option value="3">Mocha</option></select></label><label>월 이름<select id="v5Short"><option value="full">전체 이름</option><option value="short">축약형 / 기존 월 표기</option></select></label><label>글씨체<select id="v5FontFamily"><option>Arial</option><option>Georgia</option><option>monospace</option></select></label><label>월 이름 크기<input id="v5Font" type="range" min="12" max="26" value="18"></label><label>탭 좌우 여백<input id="v5Pad" type="range" min="4" max="24" value="8"></label><label>사진 간격<input id="v5Gap" type="range" min="0" max="12" value="0"></label><label><input type="checkbox" id="v5Names"> 사진 파일명 표시</label><label><input type="checkbox" id="v5Notes"> 월별 기록 표시</label></div>`;el('panel-photo').parentNode.insertBefore(controls,el('panel-photo').parentNode.firstChild);
  const pages=document.createElement('div');pages.id='v5Pages';pages.innerHTML='<button id="v5Prev">‹ 이전</button><span id="v5PageLabel"></span><button id="v5Next">다음 ›</button>';el('canvasWrap').insertAdjacentElement('afterend',pages);
- const editor=document.createElement('div');editor.id='v5Photos';editor.innerHTML=`<b>갤러리 사진 편집</b><select id="v5Month"></select><select id="v5Slot"></select><input type="file" id="v5File" accept="image/*" hidden><input type="file" id="v5Multi" accept="image/*" multiple hidden><button id="v5Pick">사진 선택 / 교체</button><button id="v5PickMulti">이번 달 사진 여러 장 추가</button><button id="v5Delete">선택 사진 삭제</button><canvas id="v5Preview" width="480" height="360"></canvas><button id="v5Contain">원본 전체</button><button id="v5Cover">꽉 채우기</button><label>확대·축소<input id="v5Zoom" type="range" min=".3" max="5" step=".01"></label><label>좌우 위치<input id="v5X" type="range" min="-2" max="2" step=".01"></label><label>상하 위치<input id="v5Y" type="range" min="-2" max="2" step=".01"></label><button id="v5Reset">위치 초기화</button>`;el('panel-photo').prepend(editor);
+ const editor=document.createElement('div');editor.id='v5Photos';editor.innerHTML=`<b>갤러리 사진 편집</b><select id="v5Month"></select><select id="v5Slot"></select><label>2~3장 배치<select id="v5Orientation"><option value="v">세로 중심</option><option value="h">가로 중심</option></select></label><input type="file" id="v5File" accept="image/*" hidden><input type="file" id="v5Multi" accept="image/*" multiple hidden><button id="v5Pick">사진 선택 / 교체</button><button id="v5PickMulti">이번 달 사진 여러 장 추가</button><button id="v5Delete">선택 사진 삭제</button><canvas id="v5Preview" width="480" height="360"></canvas><button id="v5Contain">원본 전체</button><button id="v5Cover">꽉 채우기</button><label>확대·축소<input id="v5Zoom" type="range" min=".3" max="5" step=".01"></label><label>좌우 위치<input id="v5X" type="range" min="-2" max="2" step=".01"></label><label>상하 위치<input id="v5Y" type="range" min="-2" max="2" step=".01"></label><button id="v5Reset">위치 초기화</button>`;el('panel-photo').prepend(editor);
  el('v5Month').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${i+1}월</option>`).join('');el('v5Slot').innerHTML=Array.from({length:4},(_,i)=>`<option value="${i}">사진 ${i+1}</option>`).join('');
  const all=document.createElement('button');all.id='v5All';all.className='full';all.textContent='전체 페이지 ZIP 저장';el('panel-save').append(all);
  const m=()=>state.months[selected];
  function slot(create=false){const a=m();if(!gallerySlot)return a;if(!a.extraPhotos&&create)a.extraPhotos=[];if(create)while(a.extraPhotos.length<gallerySlot)a.extraPhotos.push({image:null,zoom:1,x:0,y:0,fit:'contain'});return a.extraPhotos?.[gallerySlot-1];}
  function preview(){const c=el('v5Preview'),p=slot(),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.fillStyle=folderColor(m());g.fillRect(0,0,c.width,c.height);const count=galleryCount(),story=state.ratio==='story',offset=state.name.trim()?0:-12,h=((story?641:431)-(story?119:136)-8*(count-1))/count,r=galleryRects(m(),0,0,334,h);const w=r.pw,hh=r.ph,scale=Math.min(460/w,340/hh),pw=w*scale,ph=hh*scale,x=(480-pw)/2,y=(360-ph)/2;g.fillStyle='#fff';g.fillRect(x,y,pw,ph);const img=p&&getImage(p.image);if(img){g.save();g.beginPath();g.rect(x,y,pw,ph);g.clip();paintGalleryPhoto(g,img,x,y,pw,ph,p);g.restore();}}
- function sync(){const active=!!state.galleryMode;el('v5Mode').value=active?'gallery':'basic';el('v5Options').hidden=!active;pages.hidden=!active;editor.hidden=!active;all.hidden=!active;el('v5Align').value=state.galleryAlign||'center';el('v5Names').checked=state.galleryNames!==false;el('v5Month').value=selected;el('v5Slot').value=gallerySlot;el('v5PageLabel').textContent=(galleryPage+1)+' / '+galleryPages()+' 페이지';el('v5Prev').disabled=galleryPage===0;el('v5Next').disabled=galleryPage>=galleryPages()-1;const p=slot();el('v5Zoom').value=p?.zoom||1;el('v5X').value=p?.x||0;el('v5Y').value=p?.y||0;const old=el('singlePhotoEditor');if(old)old.hidden=active;if(active)preview();}
+ function sync(){const active=!!state.galleryMode;el('v5Mode').value=active?'gallery':'basic';el('v5Options').hidden=!active;pages.hidden=!active;editor.hidden=!active;all.hidden=!active;el('v5Dark').value=state.monthDark?'dark':'light';el('v5Tone').value=state.monthTone||0;el('v5Short').value=state.monthShort?'short':'full';el('v5FontFamily').value=state.monthFontFamily||'Arial';el('v5Font').value=state.monthFont||18;el('v5Pad').value=state.monthPad||8;el('v5Gap').value=state.monthGap||0;el('v5Notes').checked=!!state.monthNotes;el('v5Orientation').value=m().monthOrientation||'v';el('v5Names').checked=state.galleryNames===true;el('v5Month').value=selected;el('v5Slot').value=gallerySlot;el('v5PageLabel').textContent=(galleryPage+1)+' / '+galleryPages()+' 페이지';el('v5Prev').disabled=galleryPage===0;el('v5Next').disabled=galleryPage>=galleryPages()-1;const p=slot();el('v5Zoom').value=p?.zoom||1;el('v5X').value=p?.x||0;el('v5Y').value=p?.y||0;const old=el('singlePhotoEditor');if(old)old.hidden=active;if(active)preview();}
  const originalDraw=draw;draw=function(exporting=false){originalDraw(exporting);if(!exporting&&state.galleryMode)preview();};
  const originalSync=syncUI;syncUI=function(){originalSync();sync();};
  const originalSelect=selectMonth;selectMonth=function(i){gallerySlot=0;if(state.galleryMode)galleryPage=Math.floor(i/galleryCount());originalSelect(i);draw();};
  function update(){changed();commit();syncUI();}
- el('v5Mode').onchange=e=>{state.galleryMode=e.target.value==='gallery';galleryPage=0;gallerySlot=0;update();};el('v5Align').onchange=e=>{state.galleryAlign=e.target.value;update();};el('v5Names').onchange=e=>{state.galleryNames=e.target.checked;update();};el('v5Month').onchange=e=>selectMonth(+e.target.value);el('v5Slot').onchange=e=>{gallerySlot=+e.target.value;sync();};
- function page(delta){galleryPage=Math.max(0,Math.min(galleryPages()-1,galleryPage+delta));invalidateExport();draw();sync();}el('v5Prev').onclick=()=>page(-1);el('v5Next').onclick=()=>page(1);
+ el('v5Mode').onchange=e=>{state.galleryMode=e.target.value==='gallery';galleryPage=selected;gallerySlot=0;update();};for(const [id,key,convert] of [['v5Dark','monthDark',v=>v==='dark'],['v5Tone','monthTone',Number],['v5Short','monthShort',v=>v==='short'],['v5FontFamily','monthFontFamily',String],['v5Font','monthFont',Number],['v5Pad','monthPad',Number],['v5Gap','monthGap',Number]])el(id).onchange=e=>{state[key]=convert(e.target.value);update();};el('v5Notes').onchange=e=>{state.monthNotes=e.target.checked;update();};el('v5Orientation').onchange=e=>{m().monthOrientation=e.target.value;update();};el('v5Names').onchange=e=>{state.galleryNames=e.target.checked;update();};el('v5Month').onchange=e=>selectMonth(+e.target.value);el('v5Slot').onchange=e=>{gallerySlot=+e.target.value;sync();};
+ function page(delta){galleryPage=Math.max(0,Math.min(galleryPages()-1,galleryPage+delta));selectMonth(galleryPage);invalidateExport();draw();sync();}el('v5Prev').onclick=()=>page(-1);el('v5Next').onclick=()=>page(1);
  el('v5Pick').onclick=()=>el('v5File').click();el('v5PickMulti').onclick=()=>el('v5Multi').click();
- async function upload(input,multi){const files=Array.from(input.files);input.value='';if(!files.length)return;const target=m(),start=multi?0:gallerySlot;try{for(let i=0;i<Math.min(files.length,4-start);i++){const k=start+i;let p=target;if(k){target.extraPhotos||=[];while(target.extraPhotos.length<k)target.extraPhotos.push({image:null,zoom:1,x:0,y:0,fit:'contain'});p=target.extraPhotos[k-1];}Object.assign(p,{image:await compressImage(files[i],1000),zoom:1,x:0,y:0,fit:'contain'});}update();}catch(e){alert('사진을 읽지 못했습니다: '+e.message);update();}}
+ async function upload(input,multi){const files=Array.from(input.files);input.value='';if(!files.length)return;const target=m(),start=multi?0:gallerySlot;try{for(let i=0;i<Math.min(files.length,4-start);i++){const k=start+i;let p=target;if(k){target.extraPhotos||=[];while(target.extraPhotos.length<k)target.extraPhotos.push({image:null,zoom:1,x:0,y:0,fit:'contain'});p=target.extraPhotos[k-1];}Object.assign(p,{image:await compressImage(files[i],1000),zoom:1,x:0,y:0,fit:'cover'});}update();}catch(e){alert('사진을 읽지 못했습니다: '+e.message);update();}}
  el('v5File').onchange=e=>upload(e.target,false);el('v5Multi').onchange=e=>upload(e.target,true);el('v5Delete').onclick=()=>{const p=slot();if(p){p.image=null;update();}};
  for(const [id,key] of [['v5Zoom','zoom'],['v5X','x'],['v5Y','y']]){el(id).oninput=e=>{const p=slot();if(p){p[key]=+e.target.value;changed();}};el(id).onchange=()=>commit();}
  function fit(v){const p=slot();if(p){Object.assign(p,{fit:v,zoom:1,x:0,y:0});update();}}el('v5Contain').onclick=()=>fit('contain');el('v5Cover').onclick=()=>fit('cover');el('v5Reset').onclick=()=>fit(slot()?.fit||'contain');
