@@ -3,742 +3,2212 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>2026 MY ARCHIVE | WANTIQUE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8ebef">
+<meta name="description" content="원티크가 만든 무료 2026 연말결산 템플릿. 열두 달의 순간을 하나의 폴더에 담아보세요.">
+<title>2026 MY ARCHIVE — WANTIQUE STUDIO</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f5f5;color:#252326;font:15px Arial,sans-serif}
-main{max-width:760px;margin:auto;padding:24px 14px}
-header{text-align:center;margin-bottom:20px}
-h1{font-size:25px;margin:8px}
-p{color:#777;font-size:13px}
-button,input,select{font:inherit}
-button,select,input[type=text]{border:1px solid #aaa;background:white;padding:10px;border-radius:4px}
-button{cursor:pointer}
-button.active{background:#252326;color:white}
-.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
-.swatch{width:32px;height:32px;padding:0;border:1px solid #aaa}
-.swatch.active{outline:2px solid #222;outline-offset:2px}
-canvas{display:block;width:100%;height:auto;background:white;border:1px solid #ddd;touch-action:manipulation}
-.actions{display:flex;gap:8px;margin:14px 0}
-.actions button{flex:1}
-.primary{background:#252326;color:white}
-small{color:#777}
-label{display:inline-flex;align-items:center;gap:5px}
-#name{flex:1;min-width:120px}
-.palette{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
-.palette button{width:27px;height:27px;padding:0}
-.palette button[aria-pressed=true]{outline:2px solid #555;outline-offset:2px}
-details{border:1px solid #ddd;background:white;padding:12px;margin:12px 0}
-summary{cursor:pointer;font-weight:bold}
-input[type=range]{max-width:55%}
+:root {
+  --pink:#dbb5c5;
+  --light:#f8ebef;
+  --ink:#35343b;
+  --muted:#85818a;
+  --line:#e7e3e7;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:#f3f2f5;
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,
+  "Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+button,input,select,textarea {
+  font:inherit;
+}
+button {
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+button:disabled {opacity:.4;cursor:default}
+button,input,select {
+  min-height:42px;
+}
+button {
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:white;
+  color:var(--ink);
+  padding:10px 14px;
+}
+button.active {
+  background:var(--light);
+  border-color:var(--pink);
+}
+button.primary {
+  background:#35343b;
+  color:white;
+  border-color:#35343b;
+}
+input[type=text],select,textarea {
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px;
+  background:#fff;
+  color:var(--ink);
+  font-size:16px;
+}
+input[type=range] {
+  width:100%;
+  accent-color:#a98094;
+}
+input[type=color] {
+  width:46px;
+  height:42px;
+  padding:3px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:white;
+}
+input[type=checkbox] {
+  accent-color:#a98094;
+  width:18px;
+  height:18px;
+  min-height:0;
+}
+.shell {
+  max-width:1160px;
+  margin:30px auto;
+  background:#fff;
+  border:1px solid #dedbe1;
+  border-radius:19px;
+  overflow:hidden;
+  box-shadow:0 15px 60px #3020300d;
+}
+.windowbar {
+  height:46px;
+  background:#f8f8fa;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  font-size:12px;
+  color:#797680;
+}
+.traffic {
+  position:absolute;
+  left:16px;
+  display:flex;
+  gap:7px;
+}
+.traffic i {
+  width:11px;
+  height:11px;
+  border-radius:50%;
+}
+.traffic i:nth-child(1){background:#ff6058}
+.traffic i:nth-child(2){background:#ffbd2e}
+.traffic i:nth-child(3){background:#28c840}
+.hero {
+  text-align:center;
+  padding:28px 15px 22px;
+}
+.eyebrow {
+  font-size:10px;
+  letter-spacing:2px;
+  color:#91868e;
+}
+.hero h1 {
+  font-size:38px;
+  letter-spacing:-2px;
+  margin:8px 0;
+}
+.hero p {
+  font-size:13px;
+  color:var(--muted);
+  margin:0;
+}
+.workspace {
+  display:grid;
+  grid-template-columns:minmax(300px,380px) minmax(0,1fr);
+  border-top:1px solid var(--line);
+}
+.preview {
+  grid-column:2;
+  grid-row:1;
+  background:#eeedf0;
+  padding:22px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+.editor {
+  grid-column:1;
+  grid-row:1;
+  border-right:1px solid var(--line);
+  min-width:0;
+}
+.segment {
+  display:flex;
+  gap:4px;
+  background:#e4e2e7;
+  border-radius:12px;
+  padding:4px;
+}
+.segment button {
+  flex:1;
+  background:transparent;
+  border:0;
+  min-height:34px;
+  font-size:12px;
+}
+.segment button.active {
+  background:white;
+  box-shadow:0 2px 5px #0000000b;
+}
+.canvaswrap {
+  width:100%;
+  max-width:520px;
+}
+.canvaswrap.story {
+  max-width:390px;
+}
+canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  box-shadow:0 6px 22px #00000012;
+  touch-action:pan-y;
+}
+canvas.dragging {
+  touch-action:none;
+}
+.caption {
+  font-size:11px;
+  color:var(--muted);
+  text-align:center;
+  line-height:1.6;
+}
+.tabs {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:4px;
+  padding:12px;
+  border-bottom:1px solid var(--line);
+  background:#faf9fb;
+}
+.tabs button {
+  border:0;
+  background:transparent;
+  padding:9px 3px;
+  font-size:11px;
+}
+.tabs button.active {
+  background:#ece8ee;
+}
+.tabs svg {
+  width:22px;
+  height:22px;
+  display:block;
+  margin:0 auto 5px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.panel {
+  padding:20px;
+}
+.panel[hidden] {display:none}
+.section {
+  margin-bottom:22px;
+}
+.section h3 {
+  font-size:14px;
+  margin:0 0 12px;
+}
+label.field {
+  display:block;
+  font-size:12px;
+  color:#77727d;
+  margin:12px 0 7px;
+}
+.row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.row > .grow {flex:1;min-width:0}
+.actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:10px;
+}
+.full {width:100%;margin-top:8px}
+.themes {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.theme {
+  padding:7px;
+  font-size:10px;
+  white-space:nowrap;
+}
+.swatch {
+  height:30px;
+  border-radius:6px;
+  margin-bottom:7px;
+}
+.months {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+}
+.month {
+  font-size:11px;
+  padding:8px 3px;
+}
+.month svg {
+  display:block;
+  width:27px;
+  height:22px;
+  margin:0 auto 4px;
+}
+.month.loaded {
+  background:#f8f0f4;
+}
+.month.active {
+  border:1px solid #a98094;
+}
+.check {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  margin:12px 0;
+}
+details {
+  border-top:1px solid var(--line);
+  padding:14px 0;
+}
+summary {
+  cursor:pointer;
+  font-size:13px;
+  font-weight:600;
+}
+.help {
+  font-size:11px;
+  color:#8c8791;
+  line-height:1.7;
+  margin:7px 0;
+}
+.divider {
+  border:0;
+  border-top:1px solid var(--line);
+  margin:20px 0;
+}
+.colorbox {
+  background:#faf9fb;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  margin-top:12px;
+}
+.colorbox h4 {
+  margin:0 0 10px;
+  font-size:12px;
+}
+.savehead {
+  text-align:center;
+  padding:10px 0 18px;
+}
+.savehead h2 {
+  font-size:23px;
+  letter-spacing:-1px;
+  margin:8px 0;
+}
+.savehead p {
+  font-size:12px;
+  color:var(--muted);
+}
+#saveStatus {
+  font-size:12px;
+  line-height:1.7;
+  color:#79727d;
+  margin-top:10px;
+}
+#saveImage {
+  width:100%;
+  display:block;
+  border-radius:6px;
+  -webkit-touch-callout:default;
+  user-select:auto;
+}
+#savePreview[hidden] {display:none}
+footer {
+  text-align:center;
+  font-size:11px;
+  color:#99939d;
+  padding:22px;
+  border-top:1px solid var(--line);
+}
+footer a {
+  color:inherit;
+  text-decoration:none;
+}
+.history {
+  display:flex;
+  gap:6px;
+  justify-content:center;
+}
+.history button {
+  font-size:11px;
+  min-height:32px;
+  padding:5px 12px;
+}
+@media(max-width:760px) {
+  body {background:#fff}
+  .shell {
+    margin:0;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+  .workspace {
+    display:flex;
+    flex-direction:column;
+  }
+  .preview {
+    padding:14px;
+  }
+  .canvaswrap {max-width:420px}
+  .canvaswrap.story {max-width:310px}
+  .editor {border-right:0}
+  .hero {padding:23px 12px 19px}
+  .hero h1 {font-size:32px}
+  .panel {padding:18px}
+  .tabs {
+    position:sticky;
+    top:0;
+    z-index:5;
+    background:#faf9fb;
+  }
+  .windowbar {font-size:10px}
+  footer {
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+}
 </style>
 </head>
+
 <body>
-<main>
-<header>
-<small>@wantique.mag</small>
-<h1>2026 MY ARCHIVE</h1>
-<p>열두 달의 취향과 순간을 기록하세요.</p>
-</header>
 
-<div class="controls">
-<button id="post" class="active">게시물 4:5</button>
-<button id="story">스토리 9:16</button>
-<input id="name" type="text" maxlength="24" placeholder="이름 또는 닉네임">
-</div>
+<main class="shell">
+  <header class="windowbar">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    WANTIQUE — Archive Studio
+  </header>
 
-<input id="heading" type="text" maxlength="60" value="2026 MY ARCHIVE" style="width:100%">
+  <section class="hero">
+    <div class="eyebrow">YOUR PERSONAL MEMORY STUDIO</div>
+    <h1>My Archive.</h1>
+    <p>열두 달의 순간을 하나의 폴더에.</p>
+  </section>
 
-<div class="controls" id="colors"></div>
+  <div class="workspace">
 
-<div class="controls">
-<label>배경 <input id="bg" type="color" value="#fff8fa"></label>
-<label>테두리 <input id="border" type="color" value="#29262a"></label>
-<label>라벨 <input id="accent" type="color" value="#f5d5e1"></label>
-<select id="labels">
-<option value="ko">1월</option>
-<option value="en">JAN</option>
-<option value="num">01</option>
-</select>
-</div>
+    <section class="preview">
+      <div class="segment">
+        <button id="postBtn" onclick="changeRatio('post')">
+          게시물 4:5
+        </button>
+        <button id="storyBtn" onclick="changeRatio('story')">
+          스토리 9:16
+        </button>
+      </div>
 
-<details>
-<summary>기록 박스 꾸미기</summary>
-<p>
-<label>스타일
-<select id="noteStyle">
-<option value="basic">기본</option>
-<option value="dot" selected>도트</option>
-</select>
-</label>
-</p>
-<label>박스 색상
-<input id="noteColor" type="color" value="#ffffff">
-</label>
-</details>
+      <div id="canvasWrap" class="canvaswrap story">
+        <canvas id="canvas" width="1080" height="1920"></canvas>
+      </div>
 
-<details>
-<summary>배경 사진 및 프레임</summary>
+      <div class="caption" id="sizeLabel">
+        1080 × 1920 px · 3열 × 4행
+      </div>
 
-<p>배경 사진</p>
-<input id="bgFile" type="file" accept="image/*">
-<p><button id="bgRemove">배경 사진 제거</button></p>
+      <div class="caption">
+        사진을 선택해 나만의 추억을 채워보세요.
+      </div>
 
-<p><label>투명도
-<input id="opacity" type="range" min="0" max="1" step=".01" value="1">
-</label></p>
+      <div class="history">
+        <button id="undoBtn" onclick="undo()">↶ 실행 취소</button>
+        <button id="redoBtn" onclick="redo()">↷ 다시 실행</button>
+      </div>
+    </section>
 
-<p><label>확대
-<input id="bgZoom" type="range" min="1" max="4" step=".01" value="1">
-</label></p>
+    <section class="editor">
+      <nav class="tabs">
+        <button class="active" data-tab="design" onclick="openTab('design')">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="8" cy="8" r="1"/>
+            <circle cx="15" cy="7" r="1"/>
+            <circle cx="17" cy="13" r="1"/>
+            <circle cx="8" cy="15" r="1"/>
+          </svg>
+          디자인
+        </button>
+        <button data-tab="photo" onclick="openTab('photo')">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <circle cx="9" cy="9" r="2"/>
+            <path d="m4 17 5-5 4 4 4-5 4 5"/>
+          </svg>
+          사진
+        </button>
+        <button data-tab="text" onclick="openTab('text')">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 5h16M12 5v15M8 20h8"/>
+          </svg>
+          텍스트
+        </button>
+        <button data-tab="save" onclick="openTab('save')">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+          </svg>
+          저장
+        </button>
+      </nav>
 
-<p><label>좌우
-<input id="bgX" type="range" min="-1" max="1" step=".01" value="0">
-</label></p>
+      <!-- DESIGN -->
 
-<p><label>상하
-<input id="bgY" type="range" min="-1" max="1" step=".01" value="0">
-</label></p>
+      <div class="panel" id="panel-design">
+        <div class="section">
+          <h3>컬러 테마</h3>
+          <div class="themes" id="themes"></div>
+        </div>
 
-<p><label>프레임
-<select id="frameStyle">
-<option value="none">없음</option>
-<option value="basic">기본</option>
-<option value="dot">도트</option>
-<option value="double">이중선</option>
-</select>
-</label></p>
+        <div class="section">
+          <h3>월 표시 형식</h3>
+          <select id="monthFormat" onchange="setValue('format',this.value)">
+            <option value="eng">JAN · FEB · MAR</option>
+            <option value="kor">1월 · 2월 · 3월</option>
+            <option value="num">01 · 02 · 03</option>
+          </select>
 
-<label>프레임 색상
-<input id="frameColor" type="color" value="#e6b8cc">
-</label>
+          <label class="check">
+            <input type="checkbox" id="allNotes"
+              onchange="setValue('showNotes',this.checked)">
+            월별 한 줄 기록 표시
+          </label>
+        </div>
 
-<p><label>두께
-<input id="frameWidth" type="range" min="2" max="18" value="6">
-</label></p>
+        <details>
+          <summary>고급 디자인 설정</summary>
 
-<p>직접 PNG 프레임</p>
-<input id="frameFile" type="file" accept="image/png">
-<p><button id="frameRemove">PNG 프레임 제거</button></p>
-<p>투명 PNG는 전체 캔버스에 맞춰 표시됩니다.</p>
-</details>
+          <label class="field">배경 시작 색상</label>
+          <div class="row">
+            <input type="color" id="bgStart"
+              onchange="setValue('bgStart',this.value)">
+            <button class="grow" onclick="setValue('bgStart',null)">
+              테마 기본색
+            </button>
+          </div>
 
-<div class="controls">
-<label><input type="checkbox" id="notes" checked> 한 줄 기록 표시</label>
-<small>사진이나 기록 칸을 터치해 수정하세요.</small>
-</div>
+          <label class="field">배경 끝 색상</label>
+          <div class="row">
+            <input type="color" id="bgEnd"
+              onchange="setValue('bgEnd',this.value)">
+            <button class="grow" onclick="setValue('bgEnd',null)">
+              테마 기본색
+            </button>
+          </div>
 
-<div id="months" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0"></div>
+          <label class="field">Finder 창 색상</label>
+          <div class="row">
+            <input type="color" id="windowColor"
+              onchange="setValue('windowColor',this.value)">
+            <button class="grow" onclick="setValue('windowColor',null)">
+              기본색 복구
+            </button>
+          </div>
 
-<canvas id="art" width="1080" height="1350"></canvas>
+          <label class="field">Finder 창 투명도</label>
+          <input type="range" id="windowOpacity" min="0.3" max="1" step="0.01"
+            oninput="liveValue('windowOpacity',Number(this.value))"
+            onchange="commit()">
 
-<div class="actions">
-<button class="primary" id="save">이미지로 저장</button>
-<button id="reset">처음부터 다시</button>
-</div>
+          <hr class="divider">
 
-<p>사진은 서버에 전송되지 않으며 새로고침하면 초기화됩니다.</p>
+          <h3>배경 사진</h3>
+          <input type="file" id="backgroundFile" accept="image/*" hidden
+            onchange="uploadBackground(this)">
+          <button class="full" onclick="el('backgroundFile').click()">
+            배경 사진 선택
+          </button>
 
-<section id="editor" hidden style="background:white;border:1px solid #aaa;padding:16px;margin:12px 0">
-<h3 id="month"></h3>
-<p>사진 추가 또는 교체</p>
-<input id="photo" type="file" accept="image/*">
-<p><button id="remove">사진 삭제</button></p>
+          <label class="field">배경 사진 투명도</label>
+          <input type="range" id="bgOpacity" min="0" max="1" step=".01"
+            oninput="liveValue('bgOpacity',Number(this.value))"
+            onchange="commit()">
 
-<label><input type="checkbox" id="showNote"> 이 달의 기록 표시</label>
-<p><input id="note" type="text" maxlength="24" placeholder="짧은 한 줄 기록" style="width:100%"></p>
+          <label class="field">배경 확대</label>
+          <input type="range" id="bgZoom" min="1" max="3" step=".01"
+            oninput="liveValue('bgZoom',Number(this.value))"
+            onchange="commit()">
 
-<div style="display:grid;gap:10px">
-<canvas id="crop" width="468" height="450" style="max-width:260px;touch-action:none"></canvas>
+          <label class="field">배경 좌우 위치</label>
+          <input type="range" id="bgX" min="-1" max="1" step=".01"
+            oninput="liveValue('bgX',Number(this.value))"
+            onchange="commit()">
 
-<label>확대
-<input id="zoom" type="range" min="1" max="4" step=".01" value="1">
-</label>
+          <label class="field">배경 상하 위치</label>
+          <input type="range" id="bgY" min="-1" max="1" step=".01"
+            oninput="liveValue('bgY',Number(this.value))"
+            onchange="commit()">
 
-<label>좌우
-<input id="px" type="range" min="-1" max="1" step=".01" value="0">
-</label>
+          <button class="full" onclick="setValue('background',null)">
+            배경 사진 제거
+          </button>
+        </details>
 
-<label>상하
-<input id="py" type="range" min="-1" max="1" step=".01" value="0">
-</label>
-</div>
+        <details>
+          <summary>사진 폴더 색상</summary>
 
-<p>
-<button id="cropReset">사진 위치 초기화</button>
-<button id="done" class="primary">완료</button>
-</p>
-</section>
+          <label class="field">변경할 월 선택</label>
+          <select id="designMonth" onchange="selectMonth(Number(this.value))"></select>
+
+          <div class="colorbox">
+            <h4>폴더 색상</h4>
+            <div class="row">
+              <input type="color" id="folderColor">
+              <span class="help">원하는 색상을 선택하세요.</span>
+            </div>
+
+            <div class="actions">
+              <button onclick="applyMonthColor('folder',false)">
+                선택 월 적용
+              </button>
+              <button class="primary" onclick="applyMonthColor('folder',true)">
+                전체 적용
+              </button>
+            </div>
+
+            <button class="full" onclick="resetMonthColor('folder',false)">
+              선택 월 테마 기본색
+            </button>
+            <button class="full" onclick="resetMonthColor('folder',true)">
+              전체 테마 기본색
+            </button>
+          </div>
+        </details>
+
+        <details>
+          <summary>프레임 설정</summary>
+
+          <label class="field">프레임 종류</label>
+          <select id="frameStyle" onchange="setValue('frameStyle',this.value)">
+            <option value="none">없음</option>
+            <option value="basic">기본</option>
+            <option value="dot">점선</option>
+            <option value="double">이중선</option>
+          </select>
+
+          <label class="field">프레임 색상</label>
+          <input type="color" id="frameColor"
+            onchange="setValue('frameColor',this.value)">
+
+          <label class="field">프레임 두께</label>
+          <input type="range" id="frameWidth" min="1" max="15" step="1"
+            oninput="liveValue('frameWidth',Number(this.value))"
+            onchange="commit()">
+
+          <input type="file" id="frameFile" accept="image/png" hidden
+            onchange="uploadFrame(this)">
+
+          <button class="full" onclick="el('frameFile').click()">
+            나만의 PNG 프레임 추가
+          </button>
+          <button class="full" onclick="setValue('customFrame',null)">
+            PNG 프레임 제거
+          </button>
+
+          <p class="help">
+            투명 배경 PNG를 권장합니다.
+            프레임은 선택한 이미지 비율에 맞춰 표시됩니다.
+          </p>
+        </details>
+
+        <details>
+          <summary>초기화</summary>
+          <button class="full" onclick="resetDesign()">
+            사진과 기록 유지하고 디자인 초기화
+          </button>
+          <button class="full" onclick="resetAll()">
+            모든 작업 초기화
+          </button>
+        </details>
+      </div>
+
+      <!-- PHOTO -->
+
+      <div class="panel" id="panel-photo" hidden>
+        <div class="section">
+          <h3>월별 사진</h3>
+          <div class="months" id="monthButtons"></div>
+        </div>
+
+        <h3 id="photoTitle">1월 사진</h3>
+
+        <input type="file" id="photoFile" accept="image/*" hidden
+          onchange="uploadPhoto(this)">
+
+        <input type="file" id="multiFile" accept="image/*" multiple hidden
+          onchange="uploadMultiple(this)">
+
+        <button class="primary full" onclick="el('photoFile').click()">
+          사진 선택 / 교체
+        </button>
+
+        <button class="full" onclick="el('multiFile').click()">
+          여러 사진 한 번에 추가
+        </button>
+
+        <p class="help">
+          여러 사진을 선택하면 현재 선택한 월부터 순서대로 채워집니다.
+        </p>
+
+        <label class="field">사진 확대 · 축소</label>
+        <input type="range" id="photoZoom" min="1" max="4" step=".01"
+          oninput="liveMonth('zoom',Number(this.value))"
+          onchange="commit()">
+
+        <label class="field">좌우 위치</label>
+        <input type="range" id="photoX" min="-1" max="1" step=".01"
+          oninput="liveMonth('x',Number(this.value))"
+          onchange="commit()">
+
+        <label class="field">상하 위치</label>
+        <input type="range" id="photoY" min="-1" max="1" step=".01"
+          oninput="liveMonth('y',Number(this.value))"
+          onchange="commit()">
+
+        <label class="check">
+          <input type="checkbox" id="dragMode"
+            onchange="canvas.classList.toggle('dragging',this.checked)">
+          미리보기에서 사진 드래그로 이동
+        </label>
+
+        <div class="actions">
+          <button onclick="resetCrop()">사진 위치 초기화</button>
+          <button onclick="removePhoto()">사진 삭제</button>
+        </div>
+
+        <hr class="divider">
+
+        <h3>선택한 폴더 색상</h3>
+        <div class="row">
+          <input type="color" id="photoFolderColor">
+          <button class="grow" onclick="applyPhotoFolderColor()">
+            선택 월 적용
+          </button>
+        </div>
+        <button class="full" onclick="resetMonthColor('folder',false)">
+          테마 기본색으로
+        </button>
+      </div>
+
+      <!-- TEXT -->
+
+      <div class="panel" id="panel-text" hidden>
+        <div class="section">
+          <h3>나만의 제목</h3>
+
+          <input type="text" id="titleInput" maxlength="60"
+            placeholder="2026 MY ARCHIVE"
+            oninput="liveValue('title',this.value)"
+            onchange="commit()">
+
+          <p class="help">
+            비워두면 2026 MY ARCHIVE가 표시됩니다.
+          </p>
+
+          <label class="field">이름 또는 닉네임 (선택)</label>
+
+          <input type="text" id="nameInput" maxlength="40"
+            placeholder="이름을 입력해 주세요"
+            oninput="liveValue('name',this.value)"
+            onchange="commit()">
+
+          <p class="help">
+            이름을 입력하지 않으면 Collected by. 문구도 숨겨집니다.
+          </p>
+        </div>
+
+        <div class="section">
+          <h3>월별 한 줄 기록</h3>
+
+          <select id="textMonth" onchange="selectMonth(Number(this.value))"></select>
+
+          <label class="field">기록 내용</label>
+
+          <input type="text" id="noteInput" maxlength="60"
+            placeholder="소중했던 순간을 기록해 보세요"
+            oninput="liveMonth('note',this.value)"
+            onchange="commit()">
+
+          <label class="check">
+            <input type="checkbox" id="monthNote"
+              onchange="setMonth('showNote',this.checked)">
+            선택한 월의 기록 표시
+          </label>
+
+          <div class="actions">
+            <button onclick="applyNoteVisibility(true)">
+              전체 기록 표시
+            </button>
+            <button onclick="applyNoteVisibility(false)">
+              전체 기록 숨기기
+            </button>
+          </div>
+
+          <p class="help">
+            기록을 숨겨도 입력한 내용은 삭제되지 않습니다.
+          </p>
+        </div>
+
+        <details>
+          <summary>글자 색상 설정</summary>
+
+          <p class="help">
+            기본값은 배경색에 맞춘 자동 조절입니다.
+          </p>
+
+          <div id="globalTextColors"></div>
+
+          <div class="colorbox">
+            <h4>월 표시 글자 색상</h4>
+            <div class="row">
+              <input type="color" id="monthInkColor">
+              <span class="help" id="monthInkStatus"></span>
+            </div>
+
+            <div class="actions">
+              <button onclick="applyMonthColor('monthInk',false)">
+                선택 월 적용
+              </button>
+              <button class="primary" onclick="applyMonthColor('monthInk',true)">
+                전체 적용
+              </button>
+            </div>
+
+            <button class="full" onclick="resetMonthColor('monthInk',false)">
+              선택 월 자동 조절
+            </button>
+            <button class="full" onclick="resetMonthColor('monthInk',true)">
+              전체 자동 조절
+            </button>
+          </div>
+
+          <div class="colorbox">
+            <h4>한 줄 기록 글자 색상</h4>
+
+            <div class="row">
+              <input type="color" id="noteInkColor">
+              <span class="help" id="noteInkStatus"></span>
+            </div>
+
+            <div class="actions">
+              <button onclick="applyMonthColor('noteInk',false)">
+                선택 월 적용
+              </button>
+              <button class="primary" onclick="applyMonthColor('noteInk',true)">
+                전체 적용
+              </button>
+            </div>
+
+            <button class="full" onclick="resetMonthColor('noteInk',false)">
+              선택 월 자동 조절
+            </button>
+            <button class="full" onclick="resetMonthColor('noteInk',true)">
+              전체 자동 조절
+            </button>
+          </div>
+
+          <button class="full" onclick="resetAllInk()">
+            모든 글자 색상 자동으로 복구
+          </button>
+        </details>
+      </div>
+
+      <!-- SAVE -->
+
+      <div class="panel" id="panel-save" hidden>
+        <div class="savehead">
+          <div class="eyebrow">YOUR MEMORIES, YOUR WAY</div>
+          <h2>Save your memories.</h2>
+          <p id="saveSize">PNG · 1080 × 1920 px</p>
+        </div>
+
+        <button class="primary full" id="prepareBtn" onclick="prepareExport()">
+          완성 이미지 만들기
+        </button>
+
+        <button class="full" id="downloadBtn" disabled onclick="downloadImage()">
+          PNG 이미지 다운로드
+        </button>
+
+        <button class="full" id="shareBtn" disabled onclick="shareImage()">
+          이미지 공유 / 사진 앱에 저장
+        </button>
+
+        <div id="saveStatus">
+          완성 이미지 만들기를 먼저 눌러주세요.
+        </div>
+
+        <div id="savePreview" hidden>
+          <hr class="divider">
+          <h3>완성 이미지</h3>
+
+          <p class="help">
+            아이폰에서 다운로드가 되지 않는다면
+            아래 이미지를 길게 누른 뒤 사진에 저장해 주세요.
+          </p>
+
+          <img id="saveImage" alt="완성된 2026 연말결산 이미지">
+        </div>
+
+        <hr class="divider">
+
+        <p class="help">
+          사진은 서버에 업로드되지 않습니다.
+          작업 내용은 지원되는 브라우저의 기기 내부 저장소에 임시 저장됩니다.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div id="autosaveStatus">작업 내용 불러오는 중...</div>
+    <br>
+    Made by
+    <a href="https://www.instagram.com/wantique.mag/"
+       target="_blank" rel="noopener noreferrer">
+      @wantique.mag
+    </a>
+    ♡
+  </footer>
 </main>
 
 <script>
-const $ = id => document.getElementById(id);
-const c = $('art');
-const g = c.getContext('2d');
+"use strict";
 
-const themes = [
-['딸기우유','#fff8fa','#f5d5e1'],
-['소라','#f5fbff','#d7eaf8'],
-['버터','#fffdf4','#f5e8b5'],
-['라벤더','#faf7ff','#e4d9f5'],
-['민트','#f5fcf8','#d4eadc'],
-['모노톤','#fafafa','#e1e1e1']
+const el = id => document.getElementById(id);
+const canvas = el("canvas");
+const ctx = canvas.getContext("2d");
+const SCALE = 2.7;
+
+const MONTHS = [
+  "JAN","FEB","MAR","APR","MAY","JUN",
+  "JUL","AUG","SEP","OCT","NOV","DEC"
 ];
 
-const palette = [
-'#ffffff','#fff8fa','#f5d5e1',
-'#f3c4c4','#f8dfc5','#fff0bd',
-'#dcebd9','#ccebe5','#dceafa',
-'#e5d9f5','#e4d8ca','#dedede',
-'#29262a'
+const THEMES = [
+  {name:"더스티 핑크",start:"#f8ebef",end:"#dbb5c5",folder:"#dbb5c5"},
+  {name:"밀크 블루",start:"#e9eff8",end:"#b0c3dd",folder:"#b0c3dd"},
+  {name:"세이지",start:"#eef3eb",end:"#b7c9b5",folder:"#b7c9b5"},
+  {name:"버터 크림",start:"#fff9e9",end:"#e5d5ad",folder:"#e5d5ad"},
+  {name:"라벤더",start:"#f2eef9",end:"#c6b9df",folder:"#c6b9df"},
+  {name:"실버",start:"#f4f4f5",end:"#c5c7cd",folder:"#c5c7cd"}
 ];
 
-let story = false;
+function newMonth(){
+  return {
+    image:null,
+    zoom:1,
+    x:0,
+    y:0,
+    note:"",
+    showNote:true,
+    folder:null,
+    monthInk:null,
+    noteInk:null
+  };
+}
+
+function defaults(){
+  return {
+    ratio:"story",
+    theme:0,
+    title:"",
+    name:"",
+    format:"eng",
+    showNotes:true,
+    bgStart:null,
+    bgEnd:null,
+    windowColor:null,
+    windowOpacity:.86,
+    background:null,
+    bgOpacity:.65,
+    bgZoom:1,
+    bgX:0,
+    bgY:0,
+    frameStyle:"none",
+    frameColor:"#ffffff",
+    frameWidth:3,
+    customFrame:null,
+    titleInk:null,
+    nameInk:null,
+    footerInk:null,
+    months:Array.from({length:12},newMonth)
+  };
+}
+
+let state = defaults();
 let selected = 0;
-let bgImage = null;
-let frameImage = null;
-let hits = [];
+let currentTab = "design";
+let history = [];
+let historyIndex = -1;
+let saveTimer = null;
+let revision = 0;
+let preparedRevision = -1;
+let exportBlob = null;
+let exportFile = null;
+let exportURL = null;
+let busy = false;
+let ready = false;
+let dbPromise = null;
+let photoRects = [];
 
-let items = Array.from({length:12},()=>({
-img:null,
-note:'',
-show:true,
-zoom:1,
-px:0,
-py:0
-}));
+const imageCache = new Map();
 
-function contrast(hex){
-let n = parseInt(hex.slice(1),16);
-let brightness = (
-(n>>16)*299+
-((n>>8)&255)*587+
-(n&255)*114
-)/1000;
-return brightness<145?'#ffffff':'#29262a';
+function clone(value){
+  return JSON.parse(JSON.stringify(value));
 }
 
-function box(x,y,w,h,fill,shadow=false){
-g.lineWidth=2;
-g.strokeStyle=$('border').value;
-
-if(shadow){
-g.fillStyle=$('accent').value;
-g.fillRect(x+7,y+7,w,h);
-g.strokeRect(x+7,y+7,w,h);
+function clamp(v,min,max){
+  return Math.max(min,Math.min(max,v));
 }
 
-g.fillStyle=fill;
-g.fillRect(x,y,w,h);
-g.strokeRect(x,y,w,h);
+function theme(){
+  return THEMES[state.theme] || THEMES[0];
 }
 
-function text(t,x,y,size=26,bold=false,align='center',max=1000,color='#29262a'){
-g.fillStyle=color;
-g.font=`${bold?'700':'400'} ${size}px Arial, sans-serif`;
-g.textAlign=align;
-g.textBaseline='middle';
-g.fillText(t,x,y,max);
+function month(){
+  return state.months[selected];
 }
 
-function cover(im,w,h,z,x,y){
-let k=Math.max(w/im.width,h/im.height)*z;
-g.drawImage(
-im,
-(w-im.width*k)*(1-x)/2,
-(h-im.height*k)*(1-y)/2,
-im.width*k,
-im.height*k
-);
+function folderColor(m){
+  return m.folder || theme().folder;
 }
 
-function frame(H){
-let f=$('frameStyle').value;
-let t=+$('frameWidth').value;
-
-g.save();
-g.strokeStyle=$('frameColor').value;
-g.lineWidth=t;
-
-let a=10+t/2;
-
-if(f==='dot'){
-g.lineCap='round';
-g.setLineDash([.1,t*2.5]);
+function luminance(hex){
+  const values = hex.replace("#","").match(/.{2}/g)
+    .map(v=>parseInt(v,16)/255)
+    .map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+  return .2126*values[0]+.7152*values[1]+.0722*values[2];
 }
 
-if(f!=='none'){
-g.strokeRect(a,a,1080-2*a,H-2*a);
+function autoInk(bg){
+  return luminance(bg)>.179?"#000000":"#ffffff";
 }
 
-if(f==='double'){
-let b=a+t+5;
-g.lineWidth=Math.max(1,t/2);
-g.strokeRect(b,b,1080-2*b,H-2*b);
+function mix(a,b,t){
+  const x=a.slice(1).match(/../g).map(v=>parseInt(v,16));
+  const y=b.slice(1).match(/../g).map(v=>parseInt(v,16));
+  return "#"+x.map((v,i)=>
+    Math.round(v*(1-t)+y[i]*t).toString(16).padStart(2,"0")
+  ).join("");
 }
 
-g.restore();
-
-if(frameImage){
-g.drawImage(frameImage,0,0,1080,H);
+function rgbHex(r,g,b){
+  return "#"+[r,g,b].map(v=>
+    Math.round(v).toString(16).padStart(2,"0")
+  ).join("");
 }
+
+function roundPath(x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function roundFill(x,y,w,h,r,color){
+  ctx.fillStyle=color;
+  roundPath(x,y,w,h,r);
+  ctx.fill();
+}
+
+function text(str,x,y,size,color,weight=400,align="left"){
+  ctx.font=`${weight} ${size}px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+  ctx.fillStyle=color;
+  ctx.textAlign=align;
+  ctx.textBaseline="alphabetic";
+  ctx.fillText(str,x,y);
+}
+
+function fittedText(str,x,y,size,minSize,maxWidth,color,weight=400,align="left"){
+  let s=size;
+  ctx.font=`${weight} ${s}px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif`;
+
+  while(ctx.measureText(str).width>maxWidth && s>minSize){
+    s-=.5;
+    ctx.font=`${weight} ${s}px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif`;
+  }
+
+  let output=str;
+  if(ctx.measureText(output).width>maxWidth){
+    const chars=Array.from(output);
+    while(chars.length && ctx.measureText(chars.join("")+"…").width>maxWidth){
+      chars.pop();
+    }
+    output=chars.join("")+"…";
+  }
+
+  text(output,x,y,s,color,weight,align);
+}
+
+function line(x1,y1,x2,y2,color,width=.6){
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.stroke();
+}
+
+function getImage(src){
+  if(!src)return null;
+  if(imageCache.has(src)){
+    const img=imageCache.get(src);
+    return img.complete && img.naturalWidth ? img:null;
+  }
+
+  const img=new Image();
+  imageCache.set(src,img);
+  img.onload=()=>draw();
+  img.onerror=()=>{
+    console.warn("Image could not be decoded");
+  };
+  img.src=src;
+  return null;
+}
+
+function loadImage(src){
+  return new Promise((resolve,reject)=>{
+    const existing=imageCache.get(src);
+
+    if(existing && existing.complete && existing.naturalWidth){
+      resolve(existing);
+      return;
+    }
+
+    const img=new Image();
+    img.onload=()=>{
+      imageCache.set(src,img);
+      resolve(img);
+    };
+    img.onerror=()=>reject(new Error("이미지를 읽을 수 없습니다."));
+    img.src=src;
+  });
+}
+
+function cover(img,x,y,w,h,zoom=1,px=0,py=0){
+  const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight)*zoom;
+  const dw=img.naturalWidth*scale;
+  const dh=img.naturalHeight*scale;
+  const ox=(dw-w)/2;
+  const oy=(dh-h)/2;
+  const dx=x-ox+px*ox;
+  const dy=y-oy+py*oy;
+
+  ctx.drawImage(img,dx,dy,dw,dh);
+}
+
+function folderPath(x,y,w,h){
+  const tab=w*.29;
+  ctx.beginPath();
+  ctx.moveTo(x,y+7);
+  ctx.quadraticCurveTo(x,y+2,x+5,y+2);
+  ctx.lineTo(x+tab,y+2);
+  ctx.lineTo(x+tab+6,y+8);
+  ctx.lineTo(x+w-5,y+8);
+  ctx.quadraticCurveTo(x+w,y+8,x+w,y+13);
+  ctx.lineTo(x+w,y+h-4);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-4,y+h);
+  ctx.lineTo(x+4,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-4);
+  ctx.closePath();
+}
+
+function monthLabel(i){
+  if(state.format==="kor")return `${i+1}월`;
+  if(state.format==="num")return String(i+1).padStart(2,"0");
+  return MONTHS[i];
 }
 
 function draw(exporting=false){
-let H=story?1920:1350;
-c.height=H;
+  const story=state.ratio==="story";
+  const W=400;
+  const H=story?1920/SCALE:500;
 
-let bg=$('bg').value;
-let accent=$('accent').value;
+  const pixelH=story?1920:1350;
 
-g.fillStyle=bg;
-g.fillRect(0,0,1080,H);
+  if(canvas.width!==1080 || canvas.height!==pixelH){
+    canvas.width=1080;
+    canvas.height=pixelH;
+  }
 
-if(bgImage){
-g.save();
-g.globalAlpha=+$('opacity').value;
-cover(
-bgImage,1080,H,
-+$('bgZoom').value,
-+$('bgX').value,
-+$('bgY').value
-);
-g.restore();
+  ctx.setTransform(SCALE,0,0,SCALE,0,0);
+  ctx.globalAlpha=1;
+  ctx.setLineDash([]);
+  ctx.clearRect(0,0,W,H);
+
+  const t=theme();
+  const bg1=state.bgStart||t.start;
+  const bg2=state.bgEnd||t.end;
+
+  const gradient=ctx.createLinearGradient(0,0,W,H);
+  gradient.addColorStop(0,bg1);
+  gradient.addColorStop(1,bg2);
+
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,W,H);
+
+  const background=getImage(state.background);
+
+  if(background){
+    ctx.save();
+    ctx.globalAlpha=state.bgOpacity;
+    cover(background,0,0,W,H,state.bgZoom,state.bgX,state.bgY);
+    ctx.restore();
+  }
+
+  const hasName=Boolean(state.name.trim());
+  const offset=hasName?0:-12;
+  const shift=story?41:0;
+
+  const winX=19;
+  const winY=story?65:24;
+  const winW=362;
+  const winH=(story?581:438)+offset;
+
+  const windowColor=state.windowColor||"#ffffff";
+  const underWindow=mix(bg1,bg2,.5);
+
+  ctx.save();
+  ctx.globalAlpha=state.windowOpacity;
+  roundFill(winX,winY,winW,winH,12,windowColor);
+  ctx.restore();
+
+  roundPath(winX,winY,winW,winH,12);
+  ctx.strokeStyle="rgba(255,255,255,.65)";
+  ctx.lineWidth=.7;
+  ctx.stroke();
+
+  let windowEffective=mix(underWindow,windowColor,state.windowOpacity);
+
+  try{
+    const p=ctx.getImageData(
+      Math.round(26*SCALE),
+      Math.round((winY+45)*SCALE),1,1
+    ).data;
+    windowEffective=rgbHex(p[0],p[1],p[2]);
+  }catch(e){}
+
+  const mainInk=autoInk(windowEffective);
+  const secondary=mix(mainInk,windowEffective,.28);
+  const separator=mix(mainInk,windowEffective,.83);
+
+  ["#ff6058","#ffbd2e","#28c840"].forEach((color,i)=>{
+    ctx.beginPath();
+    ctx.arc(32+i*10,37+shift,3,0,Math.PI*2);
+    ctx.fillStyle=color;
+    ctx.fill();
+  });
+
+  text("My memories — 2026",200,40+shift,8,secondary,400,"center");
+  line(19,49+shift,381,49+shift,separator);
+
+  text("THE YEAR IN TWELVE MOMENTS",33,72+shift,7,secondary,500);
+
+  fittedText(
+    state.title.trim()||"2026 MY ARCHIVE",
+    32,100+shift,25,11,334,
+    state.titleInk||mainInk,700
+  );
+
+  if(hasName){
+    fittedText(
+      "Collected by. "+state.name.trim(),
+      34,117+shift,8,6,330,
+      state.nameInk||secondary
+    );
+  }
+
+  const cols=story?3:4;
+  const fw=story?106:78;
+  const fh=story?103:91;
+  const dx=story?114:85;
+  const dy=story?112:100;
+
+  photoRects=[];
+
+  state.months.forEach((m,i)=>{
+    const x=33+(i%cols)*dx;
+    const y=136+offset+shift+Math.floor(i/cols)*dy;
+    const fc=folderColor(m);
+
+    folderPath(x,y,fw,fh);
+    ctx.fillStyle=fc;
+    ctx.fill();
+
+    const automatic=autoInk(fc);
+    const monthInk=m.monthInk||automatic;
+    const noteInk=m.noteInk||automatic;
+
+    text(monthLabel(i),x+6,y+10,7,monthInk,700);
+
+    const noteVisible=state.showNotes && m.showNote;
+    const px=x+4;
+    const py=y+16;
+    const pw=fw-8;
+    const ph=story?(noteVisible?73:83):(noteVisible?61:71);
+
+    photoRects.push({x:px,y:py,w:pw,h:ph,i});
+
+    const img=getImage(m.image);
+
+    ctx.save();
+    roundPath(px,py,pw,ph,3);
+    ctx.clip();
+
+    ctx.fillStyle=mix(fc,"#ffffff",.58);
+    ctx.fillRect(px,py,pw,ph);
+
+    if(img){
+      cover(img,px,py,pw,ph,m.zoom,m.x,m.y);
+    }else if(!exporting){
+      ctx.globalAlpha=.4;
+      text("+",px+pw/2,py+ph/2+5,16,automatic,400,"center");
+      ctx.globalAlpha=1;
+    }
+
+    ctx.restore();
+
+    if(noteVisible && m.note.trim()){
+      fittedText(
+        m.note.trim(),
+        x+fw/2,y+(story?98:86),
+        6.5,5,fw-9,noteInk,400,"center"
+      );
+    }
+  });
+
+  const footerY=(story?595:451)+offset+shift;
+  const footerInk=state.footerInk||secondary;
+
+  line(33,footerY-12,367,footerY-12,separator);
+
+  text("12 folders · 365 days",33,footerY,7,footerInk);
+  text("♡",367,footerY+1,12,footerInk,400,"right");
+
+  // Subtle WANTIQUE credit
+  const creditY=story?662:484;
+  let creditBg=bg2;
+
+  try{
+    const p=ctx.getImageData(
+      Math.round(365*SCALE),
+      Math.round((creditY-4)*SCALE),1,1
+    ).data;
+    creditBg=rgbHex(p[0],p[1],p[2]);
+  }catch(e){}
+
+  ctx.save();
+  ctx.globalAlpha=.45;
+  text("@wantique.mag",377,creditY,6.5,autoInk(creditBg),400,"right");
+  ctx.restore();
+
+  // Optional outer frame
+  if(state.frameStyle!=="none"){
+    ctx.save();
+    ctx.strokeStyle=state.frameColor;
+    ctx.lineWidth=state.frameWidth;
+    const inset=state.frameWidth/2+4;
+
+    if(state.frameStyle==="dot"){
+      ctx.setLineDash([2,5]);
+      ctx.lineCap="round";
+    }
+
+    ctx.strokeRect(inset,inset,W-inset*2,H-inset*2);
+
+    if(state.frameStyle==="double"){
+      ctx.setLineDash([]);
+      const inner=inset+state.frameWidth+4;
+      ctx.lineWidth=Math.max(1,state.frameWidth*.55);
+      ctx.strokeRect(inner,inner,W-inner*2,H-inner*2);
+    }
+    ctx.restore();
+  }
+
+  const frame=getImage(state.customFrame);
+  if(frame)ctx.drawImage(frame,0,0,W,H);
+
+  ctx.globalAlpha=1;
+  ctx.setLineDash([]);
 }
 
-let top=story?260:70;
+function invalidateExport(){
+  revision++;
+  preparedRevision=-1;
+  exportBlob=null;
+  exportFile=null;
 
-box(150,top,780,100,'#ffffff',true);
+  if(exportURL){
+    URL.revokeObjectURL(exportURL);
+    exportURL=null;
+  }
 
-text(
-$('heading').value||'2026 MY ARCHIVE',
-540,top+50,62,true,'center',730
-);
-
-box(300,top+145,480,60,'#ffffff',true);
-
-text(
-'NAME : '+$('name').value,
-320,top+175,27,false,'left',440
-);
-
-let start=top+260;
-let w=228;
-let gap=20;
-let step=story?365:290;
-let ph=story?280:215;
-
-hits=[];
-
-items.forEach((it,i)=>{
-let x=54+(i%4)*(w+gap);
-let y=start+Math.floor(i/4)*step;
-
-box(x,y,w,ph,bg);
-
-if(it.img){
-let im=it.img;
-let s=Math.max(w/im.width,ph/im.height)*it.zoom;
-
-g.save();
-g.beginPath();
-g.rect(x+1,y+1,w-2,ph-2);
-g.clip();
-
-g.drawImage(
-im,
-x+(w-im.width*s)*(1-it.px)/2,
-y+(ph-im.height*s)*(1-it.py)/2,
-im.width*s,
-im.height*s
-);
-
-g.restore();
-}else if(!exporting){
-text('+',x+w/2,y+ph/2,43,false,'center',100,'#aaa');
+  el("saveImage").removeAttribute("src");
+  el("savePreview").hidden=true;
+  el("downloadBtn").disabled=true;
+  el("shareBtn").disabled=true;
+  el("saveStatus").textContent=
+    "완성 이미지 만들기를 먼저 눌러주세요.";
 }
 
-box(x+9,y-22,90,43,accent);
-
-let months=[
-'JAN','FEB','MAR','APR','MAY','JUN',
-'JUL','AUG','SEP','OCT','NOV','DEC'
-];
-
-let monthLabel=
-$('labels').value==='en'?months[i]:
-$('labels').value==='num'?String(i+1).padStart(2,'0'):
-(i+1)+'월';
-
-text(
-monthLabel,x+54,y,27,true,
-'center',80,contrast(accent)
-);
-
-if($('notes').checked&&it.show){
-let nx=x+35;
-let ny=y+ph-14;
-let nw=w-29;
-let nh=36;
-let nc=$('noteColor').value;
-
-g.save();
-g.fillStyle=nc;
-g.fillRect(nx,ny,nw,nh);
-
-g.strokeStyle=$('border').value;
-g.lineWidth=2;
-
-if($('noteStyle').value==='dot'){
-g.lineCap='round';
-g.setLineDash([.1,5]);
+function changed(){
+  invalidateExport();
+  draw();
+  scheduleSave();
 }
 
-g.strokeRect(nx,ny,nw,nh);
-g.restore();
-
-text(
-it.note||(!exporting?'한 줄 기록':''),
-nx+nw/2,ny+nh/2,20,false,
-'center',nw-12,contrast(nc)
-);
+function liveValue(key,value){
+  state[key]=value;
+  changed();
 }
 
-hits.push({
-x:x,
-y:y-22,
-w:w+6,
-h:ph+45
-});
-});
-
-text(
-'@wantique.mag',
-540,H-(story?230:43),
-27,true,'center',1000,contrast(bg)
-);
-
-frame(H);
+function setValue(key,value){
+  state[key]=value;
+  changed();
+  commit();
+  syncUI();
 }
 
-function cropDraw(){
-let a=$('crop');
-let q=a.getContext('2d');
-let it=items[selected];
-
-a.height=Math.round(
-a.width*(story?278:213)/226
-);
-
-q.fillStyle=$('bg').value;
-q.fillRect(0,0,a.width,a.height);
-
-if(it.img){
-let im=it.img;
-let k=Math.max(
-a.width/im.width,
-a.height/im.height
-)*it.zoom;
-
-q.drawImage(
-im,
-(a.width-im.width*k)*(1-it.px)/2,
-(a.height-im.height*k)*(1-it.py)/2,
-im.width*k,
-im.height*k
-);
-}
+function liveMonth(key,value){
+  month()[key]=value;
+  changed();
 }
 
-function syncCrop(){
-for(let k of ['zoom','px','py']){
-$(k).value=items[selected][k];
-}
-cropDraw();
+function setMonth(key,value){
+  month()[key]=value;
+  changed();
+  commit();
+  syncUI();
 }
 
-for(let k of ['zoom','px','py']){
-$(k).oninput=()=>{
-items[selected][k]=Number($(k).value);
-cropDraw();
-draw();
-};
+function changeRatio(ratio){
+  setValue("ratio",ratio);
 }
+
+function selectMonth(i){
+  selected=clamp(i,0,11);
+  syncUI();
+}
+
+function openTab(tab){
+  currentTab=tab;
+  document.querySelectorAll(".panel").forEach(p=>{
+    p.hidden=p.id!=="panel-"+tab;
+  });
+  document.querySelectorAll(".tabs button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.tab===tab);
+  });
+  syncUI();
+}
+
+function commit(){
+  const snapshot=clone(state);
+  const serialized=JSON.stringify(snapshot);
+
+  if(historyIndex>=0 &&
+     JSON.stringify(history[historyIndex])===serialized){
+    return;
+  }
+
+  history=history.slice(0,historyIndex+1);
+  history.push(snapshot);
+
+  if(history.length>20)history.shift();
+
+  historyIndex=history.length-1;
+  updateHistoryButtons();
+  scheduleSave();
+}
+
+function updateHistoryButtons(){
+  el("undoBtn").disabled=historyIndex<=0;
+  el("redoBtn").disabled=historyIndex>=history.length-1;
+}
+
+function undo(){
+  if(historyIndex<=0)return;
+  historyIndex--;
+  state=clone(history[historyIndex]);
+  changed();
+  syncUI();
+}
+
+function redo(){
+  if(historyIndex>=history.length-1)return;
+  historyIndex++;
+  state=clone(history[historyIndex]);
+  changed();
+  syncUI();
+}
+
+function setTheme(i){
+  state.theme=i;
+  state.bgStart=null;
+  state.bgEnd=null;
+  changed();
+  commit();
+  syncUI();
+}
+
+function applyMonthColor(key,all){
+  const color=el(key+"Color").value;
+
+  if(all){
+    state.months.forEach(m=>m[key]=color);
+  }else{
+    month()[key]=color;
+  }
+
+  changed();
+  commit();
+  syncUI();
+}
+
+function resetMonthColor(key,all){
+  if(all){
+    state.months.forEach(m=>m[key]=null);
+  }else{
+    month()[key]=null;
+  }
+
+  changed();
+  commit();
+  syncUI();
+}
+
+function applyPhotoFolderColor(){
+  setMonth("folder",el("photoFolderColor").value);
+}
+
+function applyNoteVisibility(show){
+  state.showNotes=show;
+  state.months.forEach(m=>m.showNote=show);
+  changed();
+  commit();
+  syncUI();
+}
+
+function resetAllInk(){
+  state.titleInk=null;
+  state.nameInk=null;
+  state.footerInk=null;
+
+  state.months.forEach(m=>{
+    m.monthInk=null;
+    m.noteInk=null;
+  });
+
+  changed();
+  commit();
+  syncUI();
+}
+
+function resetCrop(){
+  Object.assign(month(),{zoom:1,x:0,y:0});
+  changed();
+  commit();
+  syncUI();
+}
+
+function removePhoto(){
+  Object.assign(month(),{image:null,zoom:1,x:0,y:0});
+  changed();
+  commit();
+  syncUI();
+}
+
+function resetDesign(){
+  if(!confirm("사진과 기록은 유지하고 디자인만 초기화할까요?"))return;
+
+  const next=defaults();
+
+  next.ratio=state.ratio;
+  next.title=state.title;
+  next.name=state.name;
+
+  next.months=state.months.map(m=>({
+    ...newMonth(),
+    image:m.image,
+    zoom:m.zoom,
+    x:m.x,
+    y:m.y,
+    note:m.note
+  }));
+
+  state=next;
+  changed();
+  commit();
+  syncUI();
+}
+
+function resetAll(){
+  if(!confirm("사진과 기록을 포함한 모든 작업을 초기화할까요?"))return;
+
+  state=defaults();
+  selected=0;
+  history=[];
+  historyIndex=-1;
+  imageCache.clear();
+
+  changed();
+  commit();
+  syncUI();
+}
+
+function buildUI(){
+  el("themes").innerHTML=THEMES.map((t,i)=>`
+    <button class="theme" data-theme="${i}" onclick="setTheme(${i})">
+      <div class="swatch"
+        style="background:linear-gradient(135deg,${t.start},${t.end})">
+      </div>
+      ${t.name}
+    </button>
+  `).join("");
+
+  const options=MONTHS.map((m,i)=>
+    `<option value="${i}">${i+1}월</option>`
+  ).join("");
+
+  el("designMonth").innerHTML=options;
+  el("textMonth").innerHTML=options;
+
+  el("monthButtons").innerHTML=MONTHS.map((m,i)=>`
+    <button class="month" data-month="${i}" onclick="selectMonth(${i})">
+      <svg viewBox="0 0 30 24">
+        <path d="M1 4Q1 2 3 2H11L15 6H27Q29 6 29 8V21Q29 23 27 23H3Q1 23 1 21Z"
+          fill="#dbb5c5"/>
+      </svg>
+      ${i+1}월
+    </button>
+  `).join("");
+
+  el("globalTextColors").innerHTML=[
+    ["titleInk","메인 제목"],
+    ["nameInk","이름"],
+    ["footerInk","하단 문구 및 하트"]
+  ].map(([key,label])=>`
+    <div class="colorbox">
+      <h4>${label}</h4>
+      <div class="row">
+        <input type="color" id="${key}"
+          onchange="setValue('${key}',this.value)">
+        <button class="grow" onclick="setValue('${key}',null)">
+          자동 조절
+        </button>
+      </div>
+      <p class="help" id="${key}Status"></p>
+    </div>
+  `).join("");
+}
+
+function syncUI(){
+  const t=theme();
+  const m=month();
+  const story=state.ratio==="story";
+
+  el("postBtn").classList.toggle("active",!story);
+  el("storyBtn").classList.toggle("active",story);
+  el("canvasWrap").classList.toggle("story",story);
+
+  el("sizeLabel").textContent=story?
+    "1080 × 1920 px · 3열 × 4행":
+    "1080 × 1350 px · 4열 × 3행";
+
+  el("saveSize").textContent=story?
+    "PNG · 1080 × 1920 px":
+    "PNG · 1080 × 1350 px";
+
+  document.querySelectorAll("[data-theme]").forEach(b=>{
+    b.classList.toggle("active",Number(b.dataset.theme)===state.theme);
+  });
+
+  document.querySelectorAll("[data-month]").forEach(b=>{
+    const i=Number(b.dataset.month);
+    b.classList.toggle("active",i===selected);
+    b.classList.toggle("loaded",Boolean(state.months[i].image));
+    b.querySelector("path").setAttribute("fill",folderColor(state.months[i]));
+  });
+
+  const values={
+    monthFormat:state.format,
+    bgStart:state.bgStart||t.start,
+    bgEnd:state.bgEnd||t.end,
+    windowColor:state.windowColor||"#ffffff",
+    windowOpacity:state.windowOpacity,
+    bgOpacity:state.bgOpacity,
+    bgZoom:state.bgZoom,
+    bgX:state.bgX,
+    bgY:state.bgY,
+    frameStyle:state.frameStyle,
+    frameColor:state.frameColor,
+    frameWidth:state.frameWidth,
+    designMonth:selected,
+    textMonth:selected,
+    folderColor:folderColor(m),
+    photoFolderColor:folderColor(m),
+    photoZoom:m.zoom,
+    photoX:m.x,
+    photoY:m.y,
+    titleInput:state.title,
+    nameInput:state.name,
+    noteInput:m.note,
+    monthInkColor:m.monthInk||autoInk(folderColor(m)),
+    noteInkColor:m.noteInk||autoInk(folderColor(m))
+  };
+
+  Object.entries(values).forEach(([id,value])=>{
+    el(id).value=value;
+  });
+
+  el("allNotes").checked=state.showNotes;
+  el("monthNote").checked=m.showNote;
+  el("photoTitle").textContent=`${selected+1}월 사진`;
+
+  el("monthInkStatus").textContent=m.monthInk?"수동 지정":"자동 조절";
+  el("noteInkStatus").textContent=m.noteInk?"수동 지정":"자동 조절";
+
+  ["titleInk","nameInk","footerInk"].forEach(key=>{
+    el(key).value=state[key]||autoInk(state.windowColor||"#ffffff");
+    el(key+"Status").textContent=state[key]?"수동 지정":"자동 조절";
+  });
+
+  updateHistoryButtons();
+}
+
+function readFile(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error("파일 읽기 실패"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function compressImage(file,maxSide=1600,transparent=false){
+  if(!file)throw new Error("파일이 없습니다.");
+
+  const src=await readFile(file);
+  const img=await loadImage(src);
+
+  const ratio=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+
+  const temp=document.createElement("canvas");
+  temp.width=Math.max(1,Math.round(img.naturalWidth*ratio));
+  temp.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+
+  const c=temp.getContext("2d");
+
+  if(!transparent){
+    c.fillStyle="#ffffff";
+    c.fillRect(0,0,temp.width,temp.height);
+  }
+
+  c.drawImage(img,0,0,temp.width,temp.height);
+
+  const result=temp.toDataURL(
+    transparent?"image/png":"image/jpeg",.9
+  );
+
+  imageCache.delete(src);
+  temp.width=1;
+  temp.height=1;
+
+  return result;
+}
+
+async function uploadPhoto(input){
+  const file=input.files[0];
+  const index=selected;
+  input.value="";
+
+  if(!file)return;
+
+  try{
+    const src=await compressImage(file,1400);
+    Object.assign(state.months[index],{
+      image:src,zoom:1,x:0,y:0
+    });
+
+    changed();
+    commit();
+    syncUI();
+  }catch(e){
+    alert("사진을 읽지 못했습니다. JPG 또는 PNG 사진으로 다시 시도해 주세요.");
+  }
+}
+
+async function uploadMultiple(input){
+  const files=Array.from(input.files);
+  const start=selected;
+  input.value="";
+
+  if(!files.length)return;
+
+  let failed=0;
+
+  for(let i=0;i<files.length && start+i<12;i++){
+    try{
+      const src=await compressImage(files[i],1400);
+      Object.assign(state.months[start+i],{
+        image:src,zoom:1,x:0,y:0
+      });
+    }catch(e){
+      failed++;
+    }
+  }
+
+  changed();
+  commit();
+  syncUI();
+
+  if(failed)alert(`${failed}개의 사진을 읽지 못했습니다.`);
+}
+
+async function uploadBackground(input){
+  const file=input.files[0];
+  input.value="";
+  if(!file)return;
+
+  try{
+    state.background=await compressImage(file,1920);
+    state.bgZoom=1;
+    state.bgX=0;
+    state.bgY=0;
+
+    changed();
+    commit();
+    syncUI();
+  }catch(e){
+    alert("배경 사진을 읽지 못했습니다.");
+  }
+}
+
+async function uploadFrame(input){
+  const file=input.files[0];
+  input.value="";
+  if(!file)return;
+
+  try{
+    state.customFrame=await compressImage(file,1920,true);
+    changed();
+    commit();
+    syncUI();
+  }catch(e){
+    alert("PNG 프레임을 읽지 못했습니다.");
+  }
+}
+
+// Photo selection and drag
 
 let drag=null;
-const crop=$('crop');
 
-crop.onpointerdown=e=>{
-if(!items[selected].img)return;
+function pointerPosition(e){
+  const rect=canvas.getBoundingClientRect();
 
-drag={
-x:e.clientX,
-y:e.clientY,
-px:items[selected].px,
-py:items[selected].py
-};
+  return {
+    x:(e.clientX-rect.left)*400/rect.width,
+    y:(e.clientY-rect.top)*(canvas.height/SCALE)/rect.height
+  };
+}
 
-crop.setPointerCapture(e.pointerId);
-};
+canvas.addEventListener("pointerdown",e=>{
+  const p=pointerPosition(e);
 
-crop.onpointermove=e=>{
-if(!drag)return;
+  const hit=photoRects.find(r=>
+    p.x>=r.x && p.x<=r.x+r.w &&
+    p.y>=r.y && p.y<=r.y+r.h
+  );
 
-let r=crop.getBoundingClientRect();
-let it=items[selected];
+  if(!hit)return;
 
-it.px=Math.max(-1,Math.min(
-1,drag.px+2*(e.clientX-drag.x)/r.width
-));
+  selected=hit.i;
 
-it.py=Math.max(-1,Math.min(
-1,drag.py+2*(e.clientY-drag.y)/r.height
-));
+  if(!el("dragMode").checked || !state.months[hit.i].image){
+    openTab("photo");
+    return;
+  }
 
-syncCrop();
-draw();
-};
+  const m=state.months[hit.i];
+  const img=getImage(m.image);
 
-crop.onpointerup=crop.onpointercancel=()=>{
-drag=null;
-};
+  if(!img)return;
 
-themes.forEach((t,i)=>{
-let b=document.createElement('button');
+  const scale=Math.max(
+    hit.w/img.naturalWidth,
+    hit.h/img.naturalHeight
+  )*m.zoom;
 
-b.className='swatch'+(!i?' active':'');
-b.style.background=t[2];
-b.title=t[0];
-b.setAttribute('aria-label',t[0]);
+  drag={
+    id:e.pointerId,
+    i:hit.i,
+    startX:p.x,
+    startY:p.y,
+    x:m.x,
+    y:m.y,
+    overflowX:(img.naturalWidth*scale-hit.w)/2,
+    overflowY:(img.naturalHeight*scale-hit.h)/2
+  };
 
-b.onclick=()=>{
-$('bg').value=t[1];
-$('accent').value=t[2];
-
-document.querySelectorAll('.swatch').forEach(
-(v,j)=>v.classList.toggle('active',j===i)
-);
-
-draw();
-};
-
-$('colors').append(b);
+  canvas.setPointerCapture(e.pointerId);
+  syncUI();
 });
 
-function ratio(s){
-story=s;
-$('post').classList.toggle('active',!s);
-$('story').classList.toggle('active',s);
-draw();
-cropDraw();
-}
+canvas.addEventListener("pointermove",e=>{
+  if(!drag || drag.id!==e.pointerId)return;
 
-$('post').onclick=()=>ratio(false);
-$('story').onclick=()=>ratio(true);
+  const p=pointerPosition(e);
+  const m=state.months[drag.i];
 
-for(let k of [
-'heading','name','bg','border','accent',
-'labels','noteStyle','noteColor',
-'frameStyle','frameColor','frameWidth',
-'opacity','bgZoom','bgX','bgY'
-]){
-$(k).oninput=()=>draw();
-}
+  if(drag.overflowX>.01){
+    m.x=clamp(
+      drag.x+(p.x-drag.startX)/drag.overflowX,-1,1
+    );
+  }
 
-$('notes').onchange=()=>draw();
+  if(drag.overflowY>.01){
+    m.y=clamp(
+      drag.y+(p.y-drag.startY)/drag.overflowY,-1,1
+    );
+  }
 
-function openEditor(i){
-selected=i;
-$('month').textContent=(i+1)+'월 기록';
-$('note').value=items[i].note;
-$('showNote').checked=items[i].show;
-$('photo').value='';
-$('editor').hidden=false;
-
-syncCrop();
-
-$('editor').scrollIntoView({
-block:'center',
-behavior:'smooth'
+  changed();
+  el("photoX").value=m.x;
+  el("photoY").value=m.y;
 });
+
+function endDrag(){
+  if(!drag)return;
+  drag=null;
+  commit();
+  syncUI();
 }
 
-c.onclick=e=>{
-let r=c.getBoundingClientRect();
+canvas.addEventListener("pointerup",endDrag);
+canvas.addEventListener("pointercancel",endDrag);
+canvas.addEventListener("lostpointercapture",endDrag);
 
-let x=(e.clientX-r.left)*1080/r.width;
-let y=(e.clientY-r.top)*c.height/r.height;
+// Local autosave using IndexedDB
 
-let i=hits.findIndex(a=>
-x>=a.x&&x<=a.x+a.w&&
-y>=a.y&&y<=a.y+a.h
-);
+function openDB(){
+  if(dbPromise)return dbPromise;
 
-if(i>=0)openEditor(i);
-};
+  dbPromise=new Promise((resolve,reject)=>{
+    if(!window.indexedDB){
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
 
-for(let i=0;i<12;i++){
-let b=document.createElement('button');
-b.textContent=(i+1)+'월 수정';
-b.onclick=()=>openEditor(i);
-$('months').append(b);
+    const request=indexedDB.open("wantique-archive-v4",1);
+
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+
+      if(!db.objectStoreNames.contains("projects")){
+        db.createObjectStore("projects");
+      }
+    };
+
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+    request.onblocked=()=>reject(new Error("Database blocked"));
+  });
+
+  return dbPromise;
 }
 
-$('note').oninput=()=>{
-items[selected].note=$('note').value;
-draw();
-};
+async function saveLocal(){
+  if(!ready)return;
 
-$('showNote').onchange=()=>{
-items[selected].show=$('showNote').checked;
-draw();
-};
+  try{
+    const db=await openDB();
+    const snapshot=clone(state);
 
-$('photo').onchange=()=>{
-let f=$('photo').files[0];
-if(!f)return;
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction("projects","readwrite");
+      tx.objectStore("projects").put(snapshot,"current");
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error);
+      tx.onabort=()=>reject(tx.error);
+    });
 
-let i=selected;
-let u=URL.createObjectURL(f);
-let im=new Image();
+    el("autosaveStatus").textContent="✓ 이 기기에 임시 저장됨";
+  }catch(e){
+    el("autosaveStatus").textContent=
+      "임시 저장을 사용할 수 없습니다. 페이지를 닫기 전에 이미지를 저장해 주세요.";
+  }
+}
 
-im.onload=()=>{
-items[i].img=im;
-items[i].zoom=1;
-items[i].px=0;
-items[i].py=0;
+function scheduleSave(){
+  if(!ready)return;
 
-if(i===selected)syncCrop();
+  clearTimeout(saveTimer);
+  el("autosaveStatus").textContent="작업 내용 저장 중...";
+  saveTimer=setTimeout(saveLocal,600);
+}
 
-URL.revokeObjectURL(u);
-draw();
-};
+async function restoreLocal(){
+  try{
+    const db=await openDB();
 
-im.onerror=()=>{
-URL.revokeObjectURL(u);
-alert('사진을 읽을 수 없습니다. JPG 또는 PNG를 선택해주세요.');
-};
+    const saved=await new Promise((resolve,reject)=>{
+      const tx=db.transaction("projects","readonly");
+      const req=tx.objectStore("projects").get("current");
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
 
-im.src=u;
-};
+    if(saved && Array.isArray(saved.months) && saved.months.length===12){
+      state={
+        ...defaults(),
+        ...saved,
+        months:saved.months.map(m=>({...newMonth(),...m}))
+      };
 
-$('remove').onclick=()=>{
-items[selected].img=null;
-$('photo').value='';
-syncCrop();
-draw();
-};
+      el("autosaveStatus").textContent="✓ 이전 작업을 복구했습니다.";
+    }else{
+      el("autosaveStatus").textContent="작업 내용은 이 기기에 임시 저장됩니다.";
+    }
+  }catch(e){
+    el("autosaveStatus").textContent="이 브라우저에서는 임시 저장이 제한될 수 있습니다.";
+  }
+}
 
-$('cropReset').onclick=()=>{
-Object.assign(items[selected],{
-zoom:1,px:0,py:0
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){
+    clearTimeout(saveTimer);
+    saveLocal();
+  }
 });
-syncCrop();
-draw();
-};
 
-$('done').onclick=()=>{
-$('editor').hidden=true;
-};
+// PNG export and iOS save support
 
-for(const id of [
-'bg','border','accent',
-'noteColor','frameColor'
-]){
-let el=$(id);
-let p=document.createElement('div');
-p.className='palette';
+function canvasToBlob(){
+  return new Promise((resolve,reject)=>{
+    if(typeof canvas.toBlob==="function"){
+      canvas.toBlob(blob=>{
+        if(blob && blob.size){
+          resolve(blob);
+        }else{
+          reject(new Error("PNG 생성 실패"));
+        }
+      },"image/png");
+    }else{
+      try{
+        const data=canvas.toDataURL("image/png");
+        const binary=atob(data.split(",")[1]);
+        const bytes=new Uint8Array(binary.length);
 
-el.closest('label').after(p);
+        for(let i=0;i<binary.length;i++){
+          bytes[i]=binary.charCodeAt(i);
+        }
 
-for(const col of palette){
-let b=document.createElement('button');
-b.style.background=col;
-b.title=col;
-b.setAttribute('aria-label',col);
-
-b.onclick=()=>{
-el.value=col;
-el.dispatchEvent(new Event('input'));
-};
-
-p.append(b);
+        resolve(new Blob([bytes],{type:"image/png"}));
+      }catch(e){
+        reject(e);
+      }
+    }
+  });
 }
 
-let plus=document.createElement('button');
-plus.textContent='+';
-plus.onclick=()=>el.click();
-p.append(plus);
+async function prepareExport(){
+  if(busy)return;
 
-el.addEventListener('input',()=>{
-for(const b of p.querySelectorAll('button[title]')){
-b.setAttribute(
-'aria-pressed',
-String(b.title===el.value)
-);
+  busy=true;
+  const startRevision=revision;
+
+  el("prepareBtn").disabled=true;
+  el("downloadBtn").disabled=true;
+  el("shareBtn").disabled=true;
+  el("saveStatus").textContent="고화질 PNG 이미지를 만드는 중입니다...";
+
+  try{
+    const sources=[
+      ...state.months.map(m=>m.image),
+      state.background,
+      state.customFrame
+    ].filter(Boolean);
+
+    await Promise.all([...new Set(sources)].map(loadImage));
+
+    if(document.fonts && document.fonts.ready){
+      await document.fonts.ready;
+    }
+
+    if(startRevision!==revision){
+      throw new Error("작업 내용이 변경되었습니다. 다시 만들어 주세요.");
+    }
+
+    // Export without placeholder plus signs
+    draw(true);
+
+    const blob=await canvasToBlob();
+
+    draw(false);
+
+    if(startRevision!==revision){
+      throw new Error("작업 내용이 변경되었습니다. 다시 만들어 주세요.");
+    }
+
+    if(exportURL)URL.revokeObjectURL(exportURL);
+
+    exportBlob=blob;
+    exportURL=URL.createObjectURL(blob);
+
+    const filename=state.ratio==="story"?
+      "WANTIQUE-2026-MY-ARCHIVE-STORY.png":
+      "WANTIQUE-2026-MY-ARCHIVE-POST.png";
+
+    try{
+      exportFile=new File([blob],filename,{type:"image/png"});
+    }catch(e){
+      exportFile=null;
+    }
+
+    preparedRevision=revision;
+
+    // Display a real image element for iOS long-press saving
+    el("saveImage").src=exportURL;
+    el("savePreview").hidden=false;
+
+    el("downloadBtn").disabled=false;
+
+    let canShare=false;
+
+    try{
+      canShare=Boolean(
+        exportFile &&
+        navigator.share &&
+        (!navigator.canShare ||
+          navigator.canShare({files:[exportFile]}))
+      );
+    }catch(e){
+      canShare=false;
+    }
+
+    el("shareBtn").disabled=!canShare;
+
+    el("saveStatus").textContent=canShare?
+      "완성되었습니다! 다운로드하거나 공유 버튼을 눌러 사진 앱에 저장해 주세요.":
+      "완성되었습니다! 다운로드하거나 아래 이미지를 길게 눌러 저장해 주세요.";
+
+  }catch(e){
+    draw(false);
+
+    el("saveStatus").textContent=
+      "이미지 생성 실패: "+(e.message||"다시 시도해 주세요.");
+
+  }finally{
+    busy=false;
+    el("prepareBtn").disabled=false;
+  }
 }
-draw();
-});
+
+function validExport(){
+  return exportBlob && exportURL && preparedRevision===revision;
 }
 
-function loadAsset(id,cb){
-$(id).onchange=()=>{
-let f=$(id).files[0];
-if(!f)return;
+function downloadImage(){
+  if(!validExport()){
+    el("saveStatus").textContent="완성 이미지를 다시 만들어 주세요.";
+    return;
+  }
 
-let u=URL.createObjectURL(f);
-let im=new Image();
+  const a=document.createElement("a");
+  a.href=exportURL;
 
-im.onload=()=>{
-URL.revokeObjectURL(u);
-cb(im);
-draw();
-};
+  a.download=state.ratio==="story"?
+    "WANTIQUE-2026-MY-ARCHIVE-STORY.png":
+    "WANTIQUE-2026-MY-ARCHIVE-POST.png";
 
-im.onerror=()=>{
-URL.revokeObjectURL(u);
-alert('이미지를 읽을 수 없습니다.');
-};
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 
-im.src=u;
-};
+  // Keep the object URL alive for Safari and the image preview.
+  el("saveStatus").textContent=
+    "다운로드를 요청했습니다. 저장되지 않으면 공유 버튼 또는 이미지 길게 누르기를 이용해 주세요.";
 }
 
-loadAsset('bgFile',im=>bgImage=im);
-loadAsset('frameFile',im=>frameImage=im);
+function shareImage(){
+  if(!validExport() || !exportFile || !navigator.share){
+    el("saveStatus").textContent=
+      "이 기기에서는 이미지 공유가 제한됩니다. 아래 이미지를 길게 눌러 저장해 주세요.";
+    return;
+  }
 
-$('bgRemove').onclick=()=>{
-bgImage=null;
-$('bgFile').value='';
-draw();
-};
+  // Call immediately from the button click to preserve user activation.
+  try{
+    navigator.share({
+      files:[exportFile]
+    }).then(()=>{
+      el("saveStatus").textContent=
+        "공유 작업이 완료되었습니다. 선택한 저장 위치를 확인해 주세요.";
+    }).catch(error=>{
+      if(error.name==="AbortError")return;
 
-$('frameRemove').onclick=()=>{
-frameImage=null;
-$('frameFile').value='';
-draw();
-};
-
-$('reset').onclick=()=>{
-if(confirm('모든 기록과 설정을 초기화할까요?')){
-location.reload();
+      el("saveStatus").textContent=
+        "공유할 수 없습니다. 아래 이미지를 길게 눌러 저장해 주세요.";
+    });
+  }catch(e){
+    el("saveStatus").textContent=
+      "공유 기능을 사용할 수 없습니다. 이미지 미리보기를 이용해 주세요.";
+  }
 }
-};
 
-$('save').onclick=()=>{
-draw(true);
+async function init(){
+  buildUI();
+  syncUI();
+  draw();
 
-let a=document.createElement('a');
-a.download='2026-my-archive.png';
-a.href=c.toDataURL('image/png');
-a.click();
+  await restoreLocal();
 
-draw();
-};
+  ready=true;
+  commit();
+  syncUI();
+  draw();
+}
 
-draw();
+init();
 </script>
 </body>
 </html>
