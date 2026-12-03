@@ -1281,7 +1281,7 @@ function draw(exporting=false){
 
     text(monthLabel(i),x+6,y+10,7,monthInk,700);
 
-    const noteVisible=state.showNotes && m.showNote;
+    const noteVisible=state.showNotes && m.showNote && Boolean(m.note.trim());
     const px=x+4;
     const py=y+16;
     const pw=fw-8;
@@ -2492,7 +2492,7 @@ function drawSinglePhoto(){
   const fw=story?106:78;
   const fh=story?126:91;
 
-  const noteVisible=state.showNotes && m.showNote;
+  const noteVisible=state.showNotes && m.showNote && Boolean(m.note.trim());
 
   const ph=story?
     (noteVisible?98:108):
