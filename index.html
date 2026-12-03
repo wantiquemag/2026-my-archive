@@ -1198,12 +1198,12 @@ function draw(exporting=false){
 
   const hasName=Boolean(state.name.trim());
   const offset=hasName?0:-12;
-  const shift=story?41:0;
+  const shift=story?5:0;
 
   const winX=19;
-  const winY=story?65:24;
+  const winY=story?29:24;
   const winW=362;
-  const winH=(story?581:438)+offset;
+  const winH=(story?640:438)+offset;
 
   const windowColor=state.windowColor||"#ffffff";
   const underWindow=mix(bg1,bg2,.5);
@@ -1260,15 +1260,15 @@ function draw(exporting=false){
 
   const cols=story?3:4;
   const fw=story?106:78;
-  const fh=story?103:91;
+  const fh=story?126:91;
   const dx=story?114:85;
-  const dy=story?112:100;
+  const dy=story?132:100;
 
   photoRects=[];
 
   state.months.forEach((m,i)=>{
     const x=33+(i%cols)*dx;
-    const y=136+offset+shift+Math.floor(i/cols)*dy;
+    const y=(story?119:136)+offset+Math.floor(i/cols)*dy;
     const fc=folderColor(m);
 
     folderPath(x,y,fw,fh);
@@ -1285,7 +1285,7 @@ function draw(exporting=false){
     const px=x+4;
     const py=y+16;
     const pw=fw-8;
-    const ph=story?(noteVisible?73:83):(noteVisible?61:71);
+    const ph=story?(noteVisible?98:108):(noteVisible?61:71);
 
     photoRects.push({x:px,y:py,w:pw,h:ph,i});
 
@@ -1317,7 +1317,7 @@ function draw(exporting=false){
     }
   });
 
-  const footerY=(story?595:451)+offset+shift;
+  const footerY=(story?661:451)+offset;
   const footerInk=state.footerInk||secondary;
 
   line(33,footerY-12,367,footerY-12,separator);
@@ -1326,7 +1326,7 @@ function draw(exporting=false){
   text("♡",367,footerY+1,12,footerInk,400,"right");
 
   // Subtle WANTIQUE credit
-  const creditY=story?662:484;
+  const creditY=story?686:484;
   let creditBg=bg2;
 
   try{
@@ -2490,12 +2490,12 @@ function drawSinglePhoto(){
   const story=state.ratio==="story";
 
   const fw=story?106:78;
-  const fh=story?103:91;
+  const fh=story?126:91;
 
   const noteVisible=state.showNotes && m.showNote;
 
   const ph=story?
-    (noteVisible?73:83):
+    (noteVisible?98:108):
     (noteVisible?61:71);
 
   const pw=fw-8;
