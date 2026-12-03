@@ -3087,6 +3087,275 @@ draw();
 </script>
 
 <!-- END WANTIQUE V4.1 UPDATE -->
+  
+<!-- WANTIQUE V4.4 DARK MODE -->
+<style>
+#wantiqueModeSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 18px;
+}
+#wantiqueModeSwitch button {
+  padding: 13px 8px;
+  border: 1px solid #dedbe0;
+  border-radius: 12px;
+  background: #fff;
+  color: #343238;
+  font-size: 14px;
+  cursor: pointer;
+}
+#wantiqueModeSwitch button.active {
+  background: #35343b;
+  border-color: #35343b;
+  color: #fff;
+}
+#themes .theme[hidden] {
+  display: none !important;
+}
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  if (document.getElementById("wantiqueModeSwitch")) return;
+
+  const darkThemes = [
+    {
+      name: "미드나잇",
+      start: "#121214",
+      end: "#19191b",
+      window: "#242426",
+      folder: "#39393e"
+    },
+    {
+      name: "더스티 로즈",
+      start: "#211a20",
+      end: "#382831",
+      window: "#30262e",
+      folder: "#624653"
+    },
+    {
+      name: "딥 네이비",
+      start: "#141b26",
+      end: "#202c40",
+      window: "#222b39",
+      folder: "#394b64"
+    },
+    {
+      name: "모카",
+      start: "#211c19",
+      end: "#392d26",
+      window: "#322b26",
+      folder: "#58473c"
+    },
+    {
+      name: "다크 세이지",
+      start: "#171e19",
+      end: "#26382c",
+      window: "#28332b",
+      folder: "#435648"
+    },
+    {
+      name: "다크 라벤더",
+      start: "#1c1925",
+      end: "#30283e",
+      window: "#2e293b",
+      folder: "#514664"
+    }
+  ];
+
+  const lightCount = THEMES.length;
+  THEMES.push(...darkThemes);
+
+  function isDark() {
+    return state.theme >= lightCount;
+  }
+
+  function defaultWindow() {
+    return theme().window || "#ffffff";
+  }
+
+  const modeSwitch = document.createElement("div");
+  modeSwitch.id = "wantiqueModeSwitch";
+
+  modeSwitch.innerHTML = `
+    <button type="button" id="wantiqueLight">
+      ☀ 라이트모드
+    </button>
+    <button type="button" id="wantiqueDark">
+      ☾ 다크모드
+    </button>
+  `;
+
+  el("themes").insertAdjacentElement(
+    "beforebegin", modeSwitch
+  );
+
+  el("themes").innerHTML = THEMES.map((t, i) => `
+    <button type="button"
+      class="theme"
+      data-theme="${i}"
+      onclick="setTheme(${i})">
+      <div class="swatch"
+        style="background:linear-gradient(
+          135deg,${t.start},${t.end}
+        )">
+      </div>
+      ${t.name}
+    </button>
+  `).join("");
+
+  const colorKeys = [
+    "bgStart",
+    "bgEnd",
+    "windowColor",
+    "titleInk",
+    "nameInk",
+    "footerInk"
+  ];
+
+  const monthColorKeys = [
+    "folder",
+    "monthInk",
+    "noteInk"
+  ];
+
+  function captureColors() {
+    const colors = {};
+
+    colorKeys.forEach(key => {
+      colors[key] = state[key] ?? null;
+    });
+
+    colors.months = state.months.map(m => {
+      const result = {};
+
+      monthColorKeys.forEach(key => {
+        result[key] = m[key] ?? null;
+      });
+
+      return result;
+    });
+
+    return colors;
+  }
+
+  function restoreColors(colors) {
+    colorKeys.forEach(key => {
+      state[key] = colors?.[key] ?? null;
+    });
+
+    state.months.forEach((m, i) => {
+      monthColorKeys.forEach(key => {
+        m[key] = colors?.months?.[i]?.[key] ?? null;
+      });
+    });
+  }
+
+  function changeMode(dark) {
+    if (isDark() === dark) return;
+
+    const previous = isDark() ? "dark" : "light";
+    const next = dark ? "dark" : "light";
+
+    state.wantiqueModes = state.wantiqueModes || {};
+
+    state.wantiqueModes[previous] = {
+      theme: state.theme,
+      colors: captureColors()
+    };
+
+    const saved = state.wantiqueModes[next];
+
+    state.theme = saved?.theme ??
+      (dark ? lightCount : 0);
+
+    restoreColors(saved?.colors);
+
+    changed();
+    commit();
+    syncUI();
+  }
+
+  el("wantiqueLight").onclick = () => changeMode(false);
+  el("wantiqueDark").onclick = () => changeMode(true);
+
+  const previousSetTheme = setTheme;
+
+  setTheme = function (i) {
+    const dark = i >= lightCount;
+
+    if (dark !== isDark()) {
+      changeMode(dark);
+    }
+
+    previousSetTheme(i);
+  };
+
+  const previousDraw = draw;
+
+  draw = function (exporting = false) {
+    const savedWindow = state.windowColor;
+
+    try {
+      if (!savedWindow && isDark()) {
+        state.windowColor = defaultWindow();
+      }
+
+      return previousDraw(exporting);
+    } finally {
+      state.windowColor = savedWindow;
+    }
+  };
+
+  const previousSyncUI = syncUI;
+
+  syncUI = function () {
+    previousSyncUI();
+
+    const dark = isDark();
+
+    el("wantiqueLight").classList.toggle(
+      "active", !dark
+    );
+
+    el("wantiqueDark").classList.toggle(
+      "active", dark
+    );
+
+    el("wantiqueLight").setAttribute(
+      "aria-pressed", String(!dark)
+    );
+
+    el("wantiqueDark").setAttribute(
+      "aria-pressed", String(dark)
+    );
+
+    document.querySelectorAll(
+      "#themes [data-theme]"
+    ).forEach(button => {
+      const index = Number(button.dataset.theme);
+      button.hidden = (index >= lightCount) !== dark;
+    });
+
+    const win = state.windowColor || defaultWindow();
+
+    el("windowColor").value = win;
+
+    ["titleInk", "nameInk", "footerInk"].forEach(key => {
+      el(key).value = state[key] || autoInk(win);
+    });
+  };
+
+  syncUI();
+  draw();
+
+})();
+</script>
+<!-- END WANTIQUE V4.4 DARK MODE -->
+
 
 </body>
 </html>
